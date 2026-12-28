@@ -83,6 +83,15 @@ describe('reconexão', () => {
     expect(socket.sentOf('room:resume')).toHaveLength(2);
   });
 
+  test('servidor fechado de propósito: continua tentando voltar', async () => {
+    await clientInRoom();
+    socket.drop(); // queda comum: o próprio socket.io insiste
+    expect(socket.connectCalls).toBe(0);
+    socket.open();
+    socket.drop('io server disconnect');
+    expect(socket.connectCalls).toBe(1);
+  });
+
   test.each(['ROOM_NOT_FOUND', 'SESSION_NOT_FOUND'])('%s volta ao início com um aviso', async (code) => {
     socket.replies['room:resume'] = () => fail(code);
     saveSession(saved);

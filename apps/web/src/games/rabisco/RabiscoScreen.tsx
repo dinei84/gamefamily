@@ -17,7 +17,7 @@ import './rabisco.css';
 const INITIAL_TOOL: Tool = { color: 0, width: 1 };
 
 export default function RabiscoScreen(props: GameScreenProps) {
-  const { room, playerId, now, onStream, onRestart, onBackToLobby, onLeave } = props;
+  const { room, playerId, online, now, onStream, onRestart, onBackToLobby, onLeave } = props;
   const view = props.view as RabiscoView;
   const send = props.send as (action: RabiscoAction) => boolean;
   const isHost = room.players.some((player) => player.id === playerId && player.isHost);
@@ -33,6 +33,10 @@ export default function RabiscoScreen(props: GameScreenProps) {
     };
   }, [drawing, onStream]);
   useEffect(() => drawing.setTurn(view.turnId), [drawing, view.turnId]);
+  // O placar aberto some no pódio; sem isto reapareceria sozinho na partida seguinte.
+  useEffect(() => {
+    if (view.phase === 'finished') setScoresOpen(false);
+  }, [view.phase]);
 
   if (view.phase === 'finished') {
     return (
@@ -63,7 +67,7 @@ export default function RabiscoScreen(props: GameScreenProps) {
     <main className={`rabisco rabisco--${view.phase} rabisco--${view.role}`}>
       <div className="rabisco__layout">
         <TopBar view={view} now={now} onOpenScores={() => setScoresOpen(true)} />
-        {view.phase === 'choosing' && <Choosing key={view.turnId} view={view} playerId={playerId} onChoose={(index) => send({ type: 'choose', index })} />}
+        {view.phase === 'choosing' && <Choosing key={view.turnId} view={view} playerId={playerId} online={online} onChoose={(index) => send({ type: 'choose', index })} />}
         {view.phase === 'drawing' && <Drawing {...props} view={view} send={send} drawing={drawing} />}
         {view.phase === 'reveal' && <Reveal view={view} playerId={playerId} drawing={drawing} />}
       </div>
@@ -106,8 +110,12 @@ function TopBar({ view, now, onOpenScores }: { view: RabiscoView; now(): number;
   );
 }
 
-function Choosing({ view, playerId, onChoose }: { view: RabiscoView; playerId: string; onChoose(index: number): boolean }) {
+function Choosing({ view, playerId, online, onChoose }: { view: RabiscoView; playerId: string; online: boolean; onChoose(index: number): boolean }) {
   const [chosen, setChosen] = useState<number | null>(null);
+  // A escolha pode ter se perdido na queda: deixa escolher de novo.
+  useEffect(() => {
+    if (!online) setChosen(null);
+  }, [online]);
 
   if (!view.options) {
     return (

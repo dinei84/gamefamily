@@ -13,7 +13,7 @@
     "dev": "concurrently -k -n server,web -c blue,magenta \"npm run dev -w @gamefamily/server\" \"npm run dev -w @gamefamily/web\"",
     "build": "npm run build -w @gamefamily/web",
     "start": "npm run start -w @gamefamily/server",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e",
     "test": "vitest run",
     "test:unit": "vitest run --project unit --project web",
     "test:integration": "vitest run --project integration",

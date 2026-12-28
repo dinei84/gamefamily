@@ -32,10 +32,10 @@ export class FakeSocket {
     this.connected = true;
     this.receive('connect');
   }
-  drop() {
+  drop(reason = 'transport close') {
     if (!this.connected) return;
     this.connected = false;
-    this.receive('disconnect', 'transport close');
+    this.receive('disconnect', reason);
   }
   emit(event: string, ...args: unknown[]) {
     this.sent.push({ event, args });

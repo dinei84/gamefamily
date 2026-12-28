@@ -60,7 +60,7 @@ export class RoomClient {
     this.clock = new ServerClock(() => this.ping(REQUEST_TIMEOUT_MS));
 
     socket.on('connect', () => void this.handleConnect());
-    socket.on('disconnect', () => this.handleDisconnect());
+    socket.on('disconnect', (reason) => this.handleDisconnect(reason));
     socket.on('room:state', (room) => {
       if (room.status === 'lobby') {
         this.streamBuffer = [];
@@ -129,10 +129,12 @@ export class RoomClient {
     else this.set({ online: true });
   }
 
-  private handleDisconnect(): void {
+  private handleDisconnect(reason: Socket.DisconnectReason): void {
     // Nada do que foi pedido offline pode chegar depois, fora de contexto.
     this.socket.sendBuffer = [];
     this.set({ online: false });
+    // O GameFamily foi fechado: o socket.io não tenta de novo sozinho, mas ele pode ser reaberto.
+    if (reason === 'io server disconnect') this.socket.connect();
   }
 
   private ping(timeout: number): Promise<number> {

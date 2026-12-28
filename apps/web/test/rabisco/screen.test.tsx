@@ -40,6 +40,26 @@ test('escolha: o desenhista toca numa das três palavras, uma vez só', async ()
   expect(screen.getByRole('button', { name: /sol/ })).toBeDisabled();
 });
 
+test('escolha perdida numa queda de conexão pode ser refeita', async () => {
+  const options = [word, { ...word, text: 'bolo' }, { ...word, text: 'pizza' }];
+  const view = gameView({ phase: 'choosing', role: 'drawer', options, mask: null });
+  const { props, rerender } = setup(view);
+  await userEvent.click(screen.getByRole('button', { name: /bolo/ }));
+  rerender(<RabiscoScreen {...props} view={view} online={false} />);
+  rerender(<RabiscoScreen {...props} view={view} />);
+  await userEvent.click(screen.getByRole('button', { name: /pizza/ }));
+  expect(props.send).toHaveBeenLastCalledWith({ type: 'choose', index: 2 });
+});
+
+test('placar aberto no fim da partida não reabre na seguinte', async () => {
+  const { update } = setup({});
+  await userEvent.click(screen.getByRole('button', { name: 'Ver placar e opções' }));
+  expect(screen.getByRole('dialog')).toBeVisible();
+  update({ phase: 'finished', deadline: null });
+  update({ turnId: 2 });
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
 test('escolha: os demais sabem quem está escolhendo', () => {
   setup({ phase: 'choosing', mask: null });
   expect(screen.getByRole('heading', { name: 'Bia está escolhendo a palavra' })).toBeVisible();
