@@ -1,0 +1,87 @@
+# GameFamily
+
+Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. O primeiro é o **Rabisco**: um desenha, os outros adivinham.
+
+## Começar
+
+1. **Baixe o projeto.** No GitHub, clique em **Code > Download ZIP** e extraia. No Windows: botão direito no arquivo > **Extrair tudo**.
+2. **Instale o Node.js**, versão LTS, em <https://nodejs.org>. É gratuito; aceite as opções padrão.
+3. **Abra o GameFamily** com duplo clique na pasta extraída:
+   - Windows: `iniciar.bat`
+   - macOS: `iniciar.command`
+   - Linux: `./iniciar.sh` no terminal
+
+A primeira vez precisa de internet e pode levar alguns minutos. Depois, abre em segundos.
+
+Quando aparecer o QR code, aponte a câmera do celular para ele. O celular precisa estar **no mesmo Wi-Fi** do computador. Para encerrar, pressione Ctrl+C ou feche a janela.
+
+Salas, placares e histórico ficam só na memória: **tudo some quando o GameFamily é fechado**.
+
+### O sistema bloqueou o arquivo
+
+- **macOS:** abra o app Terminal, digite `sh` e um espaço, arraste o arquivo `iniciar.sh` para a janela e pressione Enter.
+- **Windows** ("O Windows protegeu o computador"): clique em **Mais informações > Executar assim mesmo**.
+
+## O celular não abre a página
+
+Verifique nesta ordem:
+
+1. **Mesma rede.** O celular está no Wi-Fi da casa, e não nos dados móveis?
+2. **Rede de convidados.** Ela costuma impedir que os aparelhos se enxerguem. Use a rede principal. Alguns roteadores têm a mesma trava com o nome "isolamento de AP" ou "isolamento de clientes".
+3. **Firewall do Windows.** Se ele perguntar sobre o Node.js, permita em **redes privadas**. Se a pergunta já passou, procure no menu Iniciar por "Permitir um aplicativo pelo Firewall do Windows" e marque **Node.js** em "Privada". Confira também se o seu Wi-Fi está definido como **rede privada** nas configurações de rede.
+4. **VPN.** Desligue no computador e no celular.
+5. **Endereço errado.** Se o computador tem mais de uma rede, a janela do GameFamily mostra outros endereços em "Se não abrir, tente".
+
+**A porta 3000 já está em uso:** talvez o GameFamily já esteja aberto em outra janela. Para usar outra porta, abra um terminal na pasta do projeto:
+
+- Windows (Prompt de Comando): `set PORT=3001`, Enter, e depois `iniciar.bat`
+- macOS e Linux: `PORT=3001 ./iniciar.sh`
+
+**Algo quebrou na instalação:** rode `node scripts/start.mjs --reinstall` na pasta do projeto.
+
+## Como se joga o Rabisco
+
+- Quem desenha recebe 3 palavras (fácil, média e difícil) e tem 15 segundos para escolher uma. Se não escolher, o jogo sorteia.
+- O desenho aparece ao vivo em todos os celulares, e os palpites são digitados. O tempo é de 60, 90 ou 120 segundos, conforme o anfitrião definir.
+- A palavra vale 100, 200 ou 300 pontos, conforme a dificuldade. Quanto antes o acerto, mais pontos: no fim do tempo, vale metade.
+- Acentos, maiúsculas e hífens não importam. Se faltar pouco, o jogo avisa "quase" só para quem palpitou.
+
+O anfitrião escolhe o modo no começo:
+
+- **Individual** (2 ou mais pessoas): em cada rodada, todos desenham uma vez. Quem desenha também pontua, até metade do valor da palavra, conforme quantos acertarem.
+- **Equipes** (2 ou mais em cada): as equipes se alternam, e só a equipe de quem desenha dá palpites. O primeiro acerto encerra a vez e pontua para a equipe.
+
+## Para desenvolvedores
+
+Requer Node 22.12 ou mais novo. Os testes do front (jsdom) pedem 22.22.2+, 24.15+ ou 26+. Docker não é necessário.
+
+```sh
+npm install
+npm run dev
+```
+
+Abra <http://localhost:5173>. O Vite recarrega o front e encaminha a API para o servidor na porta 3000. Se mudar a porta do servidor com `PORT`, informe o endereço ao Vite com `SERVER_URL` (ex.: `http://localhost:3001`).
+
+Para rodar como os jogadores rodam: `npm run build` e `npm start`, tudo na porta 3000.
+
+### Testes
+
+| Comando | O que cobre |
+|---|---|
+| `npm test` | Unitários, integração, regressão e web |
+| `npm run test:unit` | Regras e lógica pura (`unit`) e componentes React (`web`) |
+| `npm run test:integration` | Servidor real com sockets reais |
+| `npm run test:regression` | Partidas gravadas e contratos |
+| `npm run test:e2e` | Jogo completo no navegador, com Playwright |
+| `npm run test:scripts` | Decisões do iniciador (`scripts/start.mjs`) |
+| `npm run typecheck` | Tipos de todos os pacotes |
+
+Antes do primeiro e2e, baixe o navegador: `npx playwright install chromium`.
+
+### Estender
+
+- **Novo jogo:** crie o contrato, as regras e as telas nas pastas `games/` e registre em `apps/server/src/games/index.ts` e `apps/web/src/games/registry.tsx`.
+- **Outro banco:** implemente `Persistence`, registre em `apps/server/src/persistence/index.ts` e selecione com a variável `PERSISTENCE`.
+- **Mais palavras:** inclua na lista em `apps/server/src/persistence/seed/words.ts`.
+
+Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).

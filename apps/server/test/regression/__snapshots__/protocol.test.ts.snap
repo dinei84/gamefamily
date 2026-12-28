@@ -1,0 +1,533 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`esquemas de entrada não mudaram 1`] = `
+{
+  "configureSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "gameId": {
+        "maxLength": 40,
+        "type": "string",
+      },
+      "settings": {},
+    },
+    "required": [
+      "gameId",
+      "settings",
+    ],
+    "type": "object",
+  },
+  "createRoomSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "gameId": {
+        "maxLength": 40,
+        "type": "string",
+      },
+      "name": {
+        "maxLength": 16,
+        "minLength": 1,
+        "type": "string",
+      },
+    },
+    "required": [
+      "name",
+      "gameId",
+    ],
+    "type": "object",
+  },
+  "drawOpSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "anyOf": [
+      {
+        "items": false,
+        "maxItems": 5,
+        "minItems": 5,
+        "prefixItems": [
+          {
+            "const": "b",
+            "type": "string",
+          },
+          {
+            "maximum": 9,
+            "minimum": 0,
+            "type": "integer",
+          },
+          {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer",
+          },
+          {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer",
+          },
+          {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer",
+          },
+        ],
+        "type": "array",
+      },
+      {
+        "items": false,
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "const": "p",
+            "type": "string",
+          },
+          {
+            "items": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer",
+            },
+            "maxItems": 512,
+            "minItems": 2,
+            "type": "array",
+          },
+        ],
+        "type": "array",
+      },
+      {
+        "items": false,
+        "maxItems": 1,
+        "minItems": 1,
+        "prefixItems": [
+          {
+            "const": "u",
+            "type": "string",
+          },
+        ],
+        "type": "array",
+      },
+      {
+        "items": false,
+        "maxItems": 1,
+        "minItems": 1,
+        "prefixItems": [
+          {
+            "const": "c",
+            "type": "string",
+          },
+        ],
+        "type": "array",
+      },
+    ],
+  },
+  "joinRoomSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "code": {
+        "maxLength": 4,
+        "minLength": 4,
+        "type": "string",
+      },
+      "name": {
+        "maxLength": 16,
+        "minLength": 1,
+        "type": "string",
+      },
+    },
+    "required": [
+      "code",
+      "name",
+    ],
+    "type": "object",
+  },
+  "rabiscoActionSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "properties": {
+          "index": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "type": {
+            "const": "choose",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "index",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "ops": {
+            "items": {
+              "anyOf": [
+                {
+                  "items": false,
+                  "maxItems": 5,
+                  "minItems": 5,
+                  "prefixItems": [
+                    {
+                      "const": "b",
+                      "type": "string",
+                    },
+                    {
+                      "maximum": 9,
+                      "minimum": 0,
+                      "type": "integer",
+                    },
+                    {
+                      "maximum": 3,
+                      "minimum": 0,
+                      "type": "integer",
+                    },
+                    {
+                      "maximum": 1000,
+                      "minimum": 0,
+                      "type": "integer",
+                    },
+                    {
+                      "maximum": 1000,
+                      "minimum": 0,
+                      "type": "integer",
+                    },
+                  ],
+                  "type": "array",
+                },
+                {
+                  "items": false,
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "p",
+                      "type": "string",
+                    },
+                    {
+                      "items": {
+                        "maximum": 1000,
+                        "minimum": 0,
+                        "type": "integer",
+                      },
+                      "maxItems": 512,
+                      "minItems": 2,
+                      "type": "array",
+                    },
+                  ],
+                  "type": "array",
+                },
+                {
+                  "items": false,
+                  "maxItems": 1,
+                  "minItems": 1,
+                  "prefixItems": [
+                    {
+                      "const": "u",
+                      "type": "string",
+                    },
+                  ],
+                  "type": "array",
+                },
+                {
+                  "items": false,
+                  "maxItems": 1,
+                  "minItems": 1,
+                  "prefixItems": [
+                    {
+                      "const": "c",
+                      "type": "string",
+                    },
+                  ],
+                  "type": "array",
+                },
+              ],
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array",
+          },
+          "turnId": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "draw",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "turnId",
+          "ops",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "text": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string",
+          },
+          "turnId": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "guess",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "turnId",
+          "text",
+        ],
+        "type": "object",
+      },
+    ],
+  },
+  "rabiscoSettingsSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "drawSeconds": {
+        "anyOf": [
+          {
+            "const": 60,
+            "type": "number",
+          },
+          {
+            "const": 90,
+            "type": "number",
+          },
+          {
+            "const": 120,
+            "type": "number",
+          },
+        ],
+        "default": 90,
+      },
+      "mode": {
+        "default": "solo",
+        "enum": [
+          "solo",
+          "teams",
+        ],
+        "type": "string",
+      },
+      "rounds": {
+        "default": 2,
+        "maximum": 5,
+        "minimum": 1,
+        "type": "integer",
+      },
+    },
+    "type": "object",
+  },
+  "resumeRoomSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "code": {
+        "maxLength": 4,
+        "minLength": 4,
+        "type": "string",
+      },
+      "token": {
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string",
+      },
+    },
+    "required": [
+      "code",
+      "token",
+    ],
+    "type": "object",
+  },
+  "setTeamSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "team": {
+        "enum": [
+          "A",
+          "B",
+        ],
+        "type": "string",
+      },
+    },
+    "required": [
+      "team",
+    ],
+    "type": "object",
+  },
+}
+`;
+
+exports[`formas das mensagens do servidor não mudaram 1`] = `
+{
+  "choosingDrawer": {
+    "category": "null",
+    "deadline": "number",
+    "difficulty": "null",
+    "drawer": {
+      "id": "string",
+      "name": "string",
+      "team": "string",
+    },
+    "feed": [],
+    "gameId": "string",
+    "lastGuess": "null",
+    "mask": "null",
+    "options": [
+      {
+        "category": "string",
+        "difficulty": "string",
+        "text": "string",
+      },
+    ],
+    "phase": "string",
+    "role": "string",
+    "round": "number",
+    "scores": [
+      {
+        "connected": "boolean",
+        "guessed": "boolean",
+        "name": "string",
+        "playerId": "string",
+        "score": "number",
+        "team": "string",
+        "turnPoints": "number",
+      },
+    ],
+    "serverNow": "number",
+    "settings": {
+      "drawSeconds": "number",
+      "mode": "string",
+      "rounds": "number",
+    },
+    "teamScores": "null",
+    "totalRounds": "number",
+    "turnId": "number",
+    "word": "null",
+  },
+  "drawingGuesser": {
+    "category": "string",
+    "deadline": "number",
+    "difficulty": "string",
+    "drawer": {
+      "id": "string",
+      "name": "string",
+      "team": "string",
+    },
+    "feed": [
+      {
+        "id": "number",
+        "kind": "string",
+        "name": "string",
+        "playerId": "string",
+        "text": "string",
+      },
+    ],
+    "gameId": "string",
+    "lastGuess": {
+      "id": "number",
+      "result": "string",
+    },
+    "mask": "string",
+    "options": "null",
+    "phase": "string",
+    "role": "string",
+    "round": "number",
+    "scores": [
+      {
+        "connected": "boolean",
+        "guessed": "boolean",
+        "name": "string",
+        "playerId": "string",
+        "score": "number",
+        "team": "string",
+        "turnPoints": "number",
+      },
+    ],
+    "serverNow": "number",
+    "settings": {
+      "drawSeconds": "number",
+      "mode": "string",
+      "rounds": "number",
+    },
+    "teamScores": "null",
+    "totalRounds": "number",
+    "turnId": "number",
+    "word": "null",
+  },
+  "error": {
+    "error": {
+      "code": "string",
+      "message": "string",
+    },
+    "ok": "boolean",
+  },
+  "info": {
+    "games": [
+      {
+        "description": "string",
+        "id": "string",
+        "maxPlayers": "number",
+        "minPlayers": "number",
+        "name": "string",
+      },
+    ],
+    "lanUrls": [
+      "string",
+    ],
+  },
+  "room": {
+    "code": "string",
+    "gameId": "string",
+    "players": [
+      {
+        "connected": "boolean",
+        "id": "string",
+        "isHost": "boolean",
+        "name": "string",
+        "team": "string",
+      },
+    ],
+    "settings": {
+      "drawSeconds": "number",
+      "mode": "string",
+      "rounds": "number",
+    },
+    "startBlockedReason": "null",
+    "status": "string",
+    "usesTeams": "boolean",
+  },
+  "session": {
+    "code": "string",
+    "playerId": "string",
+    "token": "string",
+  },
+  "streams": [
+    {
+      "ops": [],
+      "turnId": "number",
+      "type": "string",
+    },
+    {
+      "at": "number",
+      "ops": [
+        [
+          "string",
+        ],
+      ],
+      "turnId": "number",
+      "type": "string",
+    },
+  ],
+}
+`;

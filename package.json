@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.12"
   },
   "workspaces": [
     "packages/*",
@@ -18,6 +18,7 @@
     "test:unit": "vitest run --project unit --project web",
     "test:integration": "vitest run --project integration",
     "test:regression": "vitest run --project regression",
+    "test:scripts": "node --test \"scripts/test/*.test.mjs\"",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
   },

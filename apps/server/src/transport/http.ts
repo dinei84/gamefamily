@@ -1,0 +1,46 @@
+import { existsSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import fastifyStatic from '@fastify/static';
+import type { GameInfo, ServerInfo } from '@gamefamily/shared';
+import fastify, { type FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { MatchRepository } from '../persistence/types';
+
+interface HttpDeps {
+  games: GameInfo[];
+  matches: MatchRepository;
+  lanUrls: () => string[];
+  webDist: string;
+}
+
+const matchesQuery = z.object({ limit: z.coerce.number().int().min(1).max(100).default(20) });
+
+const MISSING_WEB = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>GameFamily</title>
+<p>O servidor está no ar, mas a interface ainda não foi gerada.</p>
+<p>Rode <code>npm run build</code> e recarregue a página (ou use <code>npm run dev</code> para desenvolver).</p></html>`;
+
+export function createHttp({ games, matches, lanUrls, webDist }: HttpDeps): FastifyInstance {
+  const http = fastify();
+
+  http.get('/api/info', async (): Promise<ServerInfo> => ({ games, lanUrls: lanUrls() }));
+
+  http.get('/api/matches', async (request, reply) => {
+    const query = matchesQuery.safeParse(request.query);
+    if (!query.success) {
+      return reply.code(400).send({ code: 'INVALID_INPUT', message: 'O limite deve ser um número de 1 a 100.' });
+    }
+    return matches.listRecent(query.data.limit);
+  });
+
+  const hasWeb = existsSync(join(webDist, 'index.html'));
+  if (hasWeb) http.register(fastifyStatic, { root: webDist });
+
+  http.setNotFoundHandler((request, reply) => {
+    const { pathname } = new URL(request.url, 'http://localhost');
+    const isPage = request.method === 'GET' && !/^\/api(\/|$)/.test(pathname) && extname(pathname) === '';
+    if (!isPage) return reply.code(404).send({ message: 'Não encontrado.' });
+    return hasWeb ? reply.sendFile('index.html') : reply.code(503).type('text/html').send(MISSING_WEB);
+  });
+
+  return http;
+}
