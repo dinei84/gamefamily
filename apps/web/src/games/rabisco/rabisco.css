@@ -1,0 +1,745 @@
+/* A tela de jogo ocupa exatamente a área visível, sem rolar. */
+.rabisco {
+  position: fixed;
+  top: var(--visible-top, 0);
+  right: 0;
+  left: 0;
+  height: var(--visible-height, 100dvh);
+  padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: var(--card-green);
+  container-type: size;
+}
+
+/* Cobre a cartolina amarela atrás do teclado. */
+html:has(.rabisco) {
+  background: var(--card-green);
+}
+
+.rabisco__layout {
+  /* Altura do que não é folha; a folha fica com o resto. */
+  --chrome: 196px;
+  --board: min(100cqw, calc(100cqh - var(--chrome)));
+  display: grid;
+  height: 100%;
+  grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template-areas: 'top' 'prompt' 'board' 'side';
+  gap: 4px;
+}
+
+.rabisco--drawer .rabisco__layout {
+  --chrome: 204px;
+}
+
+.rabisco--reveal .rabisco__layout {
+  --chrome: 250px;
+}
+
+/* ---------- Topo ---------- */
+.topbar {
+  display: flex;
+  min-height: 44px;
+  grid-area: top;
+  align-items: center;
+  gap: 10px;
+  padding-left: 6px;
+}
+
+.topbar__round {
+  display: grid;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.team-chip {
+  padding: 0 6px;
+  border-radius: 6px;
+  color: #fff;
+  background: var(--red);
+}
+
+.team-chip--B {
+  background: var(--blue);
+}
+
+.timer {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer__track {
+  min-width: 0;
+  height: 16px;
+  flex: 1;
+  border-bottom: 2px dotted var(--ink);
+}
+
+.timer__crayon {
+  height: 14px;
+  min-width: 14px;
+  background: var(--wax) var(--blue);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 40%, 100% 60%, calc(100% - 12px) 100%, 0 100%);
+  transition: width 0.2s linear;
+}
+
+.timer__seconds {
+  min-width: 2.2ch;
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+}
+
+.timer--hurry .timer__crayon {
+  background-color: var(--red);
+}
+
+.timer--hurry .timer__seconds {
+  color: #a81d11;
+}
+
+/* ---------- Palavra ---------- */
+.prompt {
+  display: grid;
+  min-height: 48px;
+  grid-area: prompt;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  container-type: inline-size;
+  text-align: center;
+}
+
+.prompt__word {
+  margin-block: -2px;
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.prompt__about {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.mask {
+  --slot: min(24px, calc(96cqi / var(--length)));
+  display: flex;
+  height: 18px;
+  align-items: end;
+}
+
+.mask__letter,
+.mask__gap {
+  display: grid;
+  width: var(--slot);
+  height: 18px;
+  place-items: center;
+}
+
+.mask__letter::after {
+  width: 76%;
+  height: 4px;
+  align-self: end;
+  border-radius: 3px;
+  background: var(--ink);
+  content: '';
+}
+
+.tag {
+  padding: 1px 9px;
+  border-radius: var(--wobble);
+  color: #fff;
+  background: var(--green);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tag--medium {
+  background: var(--orange);
+}
+
+.tag--hard {
+  background: var(--red);
+}
+
+/* ---------- Folha ---------- */
+.board-area {
+  display: grid;
+  grid-area: board;
+  place-items: center;
+}
+
+.board {
+  position: relative;
+  width: var(--board);
+  height: var(--board);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(35 42 69 / 0.3);
+}
+
+.board canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board--drawing canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* ---------- Abaixo (ou ao lado) da folha ---------- */
+.side {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  grid-area: side;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.side__scores {
+  display: none;
+}
+
+.feed {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column-reverse;
+  padding: 0 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.feed ul {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.feed li {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.feed__correct {
+  color: #14562f;
+  font-weight: 700;
+}
+
+.feed .hint {
+  color: var(--ink);
+}
+
+.feedback {
+  min-height: 26px;
+  flex: none;
+  text-align: center;
+}
+
+.feedback__text {
+  display: inline-block;
+  padding: 1px 12px;
+  border-radius: var(--wobble);
+  font-weight: 700;
+  animation: pop 0.25s ease-out;
+}
+
+.feedback__text--wrong {
+  background: #fff;
+}
+
+.feedback__text--close {
+  background: var(--card-yellow);
+}
+
+.feedback__text--correct {
+  color: #fff;
+  background: var(--green);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+.watching {
+  flex: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.guess {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 60px;
+  gap: 6px;
+}
+
+.guess input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 1.1rem;
+}
+
+.guess input:focus-visible {
+  border-color: var(--blue);
+  outline: 0;
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.guess input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.guess .button {
+  padding: 0;
+}
+
+/* ---------- Estojo ---------- */
+.tools {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.tool {
+  display: grid;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  place-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tool[aria-pressed='true'] {
+  background: #fff;
+}
+
+.tool.is-asking {
+  color: #fff;
+  background: var(--red);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tool:focus-visible {
+  outline-offset: -3px;
+}
+
+.tool__dot {
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.tool--crayon {
+  align-items: end;
+  overflow: hidden;
+}
+
+.tool--crayon svg {
+  width: 26px;
+  height: 44px;
+  transform: translateY(14px);
+  transition: transform 0.15s;
+}
+
+.tool--crayon[aria-pressed='true'] svg {
+  transform: translateY(4px);
+}
+
+/* ---------- Escolha ---------- */
+.choosing {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  grid-row: 2 / -1;
+  gap: 16px;
+  padding: 10px 8px;
+  overflow-y: auto;
+}
+
+.choosing > * {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+
+.choosing h1 {
+  text-align: center;
+}
+
+.choosing h1 small {
+  display: block;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.choosing__options {
+  display: grid;
+  gap: 12px;
+}
+
+.word-card {
+  --card: var(--green);
+  display: grid;
+  min-height: 104px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border: 0;
+  border-left: 12px solid var(--card);
+  border-radius: 3px 10px 4px 3px;
+  background: #fff;
+  text-align: left;
+}
+
+.word-card--medium {
+  --card: var(--orange);
+}
+
+.word-card--hard {
+  --card: var(--red);
+}
+
+.word-card strong {
+  grid-column: 1 / -1;
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.word-card__about {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+}
+
+.word-card .tag {
+  justify-self: start;
+}
+
+.word-card__points {
+  font-weight: 700;
+}
+
+.word-card:disabled {
+  opacity: 0.45;
+}
+
+.word-card[aria-pressed='true'] {
+  outline: 3px solid var(--ink);
+}
+
+/* ---------- Revelação ---------- */
+.reveal__word {
+  min-height: 64px;
+}
+
+.reveal__word .prompt__word {
+  font-size: 2rem;
+}
+
+.gains {
+  min-height: 0;
+  overflow-y: auto;
+  margin-bottom: auto;
+  padding: 2px 14px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.gains li {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gains li + li {
+  border-top: 1px solid var(--line);
+}
+
+.gains strong {
+  color: var(--green);
+  font-size: 1.1rem;
+}
+
+.gains__none {
+  margin: 12px auto auto;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+}
+
+/* ---------- Placar ---------- */
+.scores,
+.team-scores {
+  color: var(--ink);
+}
+
+.choosing .scores,
+.choosing .team-scores,
+.side__scores,
+.finished .scores,
+.finished .team-scores {
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.team-scores .scores {
+  padding: 0;
+}
+
+.score {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.score:last-child {
+  border-bottom: 0;
+}
+
+.score__position {
+  min-width: 2.2ch;
+  color: var(--ink-soft);
+}
+
+.score__name {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.score--me .score__name {
+  font-weight: 700;
+}
+
+.score--away {
+  color: var(--ink-soft);
+}
+
+.score__gain {
+  color: var(--green);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.score__total {
+  min-width: 4ch;
+  font-weight: 700;
+  text-align: right;
+}
+
+.team-scores {
+  display: grid;
+  gap: 10px;
+}
+
+.team-scores h3 {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ---------- Fim ---------- */
+html:has(.finished) {
+  background: var(--card-green);
+}
+
+.finished {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+}
+
+.finished > * {
+  width: min(100%, 560px);
+}
+
+.podium__title {
+  font-size: 2rem;
+  text-align: center;
+}
+
+.podium {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 6px;
+}
+
+.podium__step {
+  --height: 64px;
+  --block: var(--orange);
+  display: grid;
+  max-width: 170px;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+  text-align: center;
+}
+
+.podium__step--1 {
+  --height: 132px;
+  --block: var(--red);
+}
+
+.podium__step--2 {
+  --height: 94px;
+  --block: var(--blue);
+}
+
+.podium__step--team-A {
+  --block: var(--red);
+}
+
+.podium__step--team-B {
+  --block: var(--blue);
+}
+
+.podium__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.podium__block {
+  display: grid;
+  height: var(--height);
+  align-content: center;
+  border-radius: 14px 18px 0 0 / 18px 12px 0 0;
+  color: #fff;
+  background: var(--wax) var(--block);
+}
+
+.podium__block strong {
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.finished__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- Pouca altura: teclado aberto no celular ---------- */
+@container (max-height: 440px) and (max-width: 479.98px) {
+  .rabisco__layout:has(.guess) {
+    --chrome: 126px;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+    grid-template-areas: 'prompt top' 'board board' 'side side';
+  }
+
+  .rabisco__layout:has(.guess) :is(.feed, .prompt__about, .topbar__round, .timer__track, .button--icon) {
+    display: none;
+  }
+
+  .rabisco__layout:has(.guess) .prompt {
+    min-height: 40px;
+  }
+
+  .rabisco__layout:has(.guess) .topbar {
+    min-height: 40px;
+    padding-right: 8px;
+  }
+}
+
+/* ---------- Mais larga que alta: folha à esquerda, resto ao lado ---------- */
+@container (min-width: 480px) and (min-aspect-ratio: 5/4) {
+  .rabisco__layout:has(.board) {
+    --board: min(100cqh, calc(100cqw - 272px));
+    grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 440px);
+    grid-template-areas: 'board top' 'board prompt' 'board side';
+    justify-content: center;
+    column-gap: 8px;
+  }
+
+  .tools {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  }
+}
+
+@container (min-width: 480px) and (max-height: 250px) {
+  .rabisco__layout:has(.guess) :is(.feed, .prompt__about, .topbar) {
+    display: none;
+  }
+}
+
+@container (min-width: 900px) and (min-height: 560px) {
+  .rabisco__layout:has(.board) {
+    column-gap: 24px;
+    row-gap: 14px;
+  }
+
+  .side {
+    gap: 12px;
+  }
+
+  .feed {
+    padding: 10px 14px;
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .side__scores {
+    display: block;
+    max-height: 45%;
+    flex: none;
+    order: -1;
+    overflow-y: auto;
+  }
+
+  .prompt__word {
+    font-size: 1.9rem;
+  }
+
+  .mask {
+    height: 32px;
+  }
+
+  .topbar {
+    padding-left: 0;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .rabisco {
+    padding: 16px;
+  }
+}

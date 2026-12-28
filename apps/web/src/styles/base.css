@@ -1,0 +1,250 @@
+/* Cartolina colorida, folhas de caderno e giz de cera. */
+:root {
+  --ink: #232a45;
+  --ink-soft: #4b5270;
+  --paper: #fff;
+  --card-yellow: #ffd046;
+  --card-green: #a9dcc9;
+  --line: #c9cfe0;
+  --red: #c93224;
+  --blue: #1c62b0;
+  --green: #1f7a45;
+  --pink: #b8326f;
+  --orange: #a94a06;
+  --brown: #74421c;
+
+  --font-text: ui-rounded, 'SF Pro Rounded', 'Segoe UI', Roboto, 'Noto Sans', system-ui, sans-serif;
+  /* Letra de mão que cada sistema já tem: iOS/macOS, Windows, Android. */
+  --font-hand: 'Chalkboard SE', 'Chalkboard', 'Segoe Print', casual, 'Comic Neue', 'Comic Sans MS', ui-rounded, system-ui, sans-serif;
+
+  --wobble: 16px 26px 18px 28px / 26px 16px 28px 18px;
+  /* Falhas do giz sobre o papel. */
+  --wax: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.18 .5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 5 -2.95'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23a)' opacity='.3'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-bottom: 130px;
+  height: 100%;
+  background: var(--card-yellow);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  color: var(--ink);
+  font: 1rem/1.4 var(--font-text);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.1rem;
+}
+
+small {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.error {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* Folha arrancada do caderno: os furos deixam ver a cartolina. */
+.sheet {
+  padding: 34px 18px 18px;
+  color: var(--ink);
+  background: radial-gradient(circle at 50% 14px, transparent 5px, var(--paper) 5.6px) top left / 24px 100% round no-repeat;
+  border-radius: 3px 3px 10px 4px;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: var(--wobble);
+  color: #fff;
+  background: var(--wax) var(--red);
+  font-family: var(--font-hand);
+  font-size: 1.1rem;
+  font-weight: 700;
+  transition: transform 0.12s;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.button:disabled {
+  color: var(--ink-soft);
+  background: #e3e5ec;
+  cursor: not-allowed;
+}
+
+.button--blue {
+  background-color: var(--blue);
+}
+
+.button--quiet {
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+}
+
+.button--quiet.is-asking {
+  border-color: var(--red);
+  color: #fff;
+  background: var(--red);
+}
+
+.button--small {
+  min-height: 44px;
+  padding: 4px 14px;
+  font-size: 0.95rem;
+}
+
+.button--icon {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  border-color: var(--blue);
+  background: #eaf1fb;
+  outline: 0;
+}
+
+.team {
+  --team: var(--red);
+  min-width: 0;
+}
+
+.team--B {
+  --team: var(--blue);
+}
+
+.team > h3 {
+  padding: 4px 10px;
+  border-radius: var(--wobble);
+  color: #fff;
+  background: var(--wax) var(--team);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
