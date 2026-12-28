@@ -1,0 +1,45 @@
+# Arquitetura
+
+Monorepo com npm workspaces, TypeScript de ponta a ponta.
+
+| Pasta | Papel |
+|---|---|
+| `packages/shared` | Contrato entre cliente e servidor: tipos, esquemas zod e constantes. |
+| `apps/server` | Fastify + Socket.IO. Autoridade sobre salas, tempo, palavras e pontos. |
+| `apps/web` | React + Vite, mobile first. Só exibe e envia intenções. |
+
+## Camadas do servidor
+
+- `core/`: salas, jogadores, reconexão e temporizadores. Não conhece nenhum jogo.
+- `games/<id>/`: regras de um jogo, implementando `GameModule` (`core/game.ts`). Não conhece sockets, relógio nem banco.
+- `persistence/`: portas em `types.ts`, implementação atual em `memory/`.
+- `transport/`: HTTP e Socket.IO; valida entradas com zod e chama o `core`.
+
+Dependências apontam para dentro: `transport → core ← games`. Detalhes são injetados em `src/app.ts`.
+
+## Regras do Rabisco
+
+- Turno: **escolha** (15 s, 3 palavras: fácil, média, difícil; sem escolha, sorteia uma) → **desenho** (60, 90 ou 120 s) → **revelação** (6 s).
+- Palpite certo vale `arred(base × (0,5 + 0,5 × tempo restante ÷ tempo total))`, com base 100, 200 ou 300.
+- **Individual** (mín. 2): em cada rodada todos desenham uma vez. O turno acaba quando todos os adivinhadores conectados acertam. O desenhista ganha `arred(base × 0,5 × acertos ÷ adivinhadores)` ao fim do turno.
+- **Equipes** (mín. 2 em cada): as equipes alternam; só a de quem desenha dá palpites, a outra assiste. O primeiro acerto encerra o turno e os pontos vão para a equipe (e aparecem no jogador que acertou). Cada rodada tem `2 × tamanho da maior equipe` turnos; a equipe menor repete desenhistas.
+- Comparação ignora acentos, caixa, hífens, pontuação e espaços repetidos. Distância de edição 1 (palavras com 4+ letras) devolve "quase" só para quem palpitou, e esse palpite não aparece para os outros.
+- Quem entra no meio já pode adivinhar e desenha a partir da próxima rodada.
+- Desenhista ausente por 10 s perde a vez. Palavras não se repetem na partida enquanto houver inéditas.
+
+## Latência e justiça
+
+1. Traços vão em lotes de 33 ms, com coordenadas inteiras e compactas, por WebSocket sem compressão. O servidor repassa na hora.
+2. Cada lote leva o horário do servidor e todos o exibem em `at + 100 ms`, com relógio sincronizado. Uma rede oscilante não dá vantagem a ninguém dentro dessa folga; lote atrasado é exibido imediatamente.
+3. O servidor mede a latência de cada jogador e a desconta do horário do palpite (até 250 ms). O valor nunca vem do cliente.
+4. A pontuação depende do tempo e não da ordem de chegada, então milissegundos valem no máximo um ou dois pontos.
+
+## Adicionar um jogo
+
+1. Contrato em `packages/shared/src/games/<id>.ts`.
+2. Regras em `apps/server/src/games/<id>/` e registro em `apps/server/src/games/index.ts`.
+3. Telas em `apps/web/src/games/<id>/` e registro em `apps/web/src/games/registry.tsx`.
+
+## Trocar o banco
+
+Implemente `Persistence`, registre em `persistence/index.ts` (variável `PERSISTENCE`) e rode a suíte de contrato contra ela.
