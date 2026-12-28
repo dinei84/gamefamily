@@ -30,7 +30,7 @@ exports[`partida em equipes gravada 1`] = `
   },
   "steps": [
     {
-      "nextDeadline": 15000,
+      "nextDeadline": 30000,
       "now": 0,
       "step": "início",
       "sync": [
@@ -43,7 +43,7 @@ exports[`partida em equipes gravada 1`] = `
       "views": {
         "alex": {
           "category": null,
-          "deadline": 15000,
+          "deadline": 30000,
           "difficulty": null,
           "drawer": {
             "id": "ana",
@@ -112,7 +112,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "ana": {
           "category": null,
-          "deadline": 15000,
+          "deadline": 30000,
           "difficulty": null,
           "drawer": {
             "id": "ana",
@@ -197,7 +197,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "beto": {
           "category": null,
-          "deadline": 15000,
+          "deadline": 30000,
           "difficulty": null,
           "drawer": {
             "id": "ana",
@@ -266,7 +266,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "bruna": {
           "category": null,
-          "deadline": 15000,
+          "deadline": 30000,
           "difficulty": null,
           "drawer": {
             "id": "ana",
@@ -682,7 +682,7 @@ exports[`partida em equipes gravada 1`] = `
       },
     },
     {
-      "nextDeadline": 18345,
+      "nextDeadline": 32345,
       "now": 12345,
       "step": "primeiro acerto",
       "sync": [
@@ -712,7 +712,7 @@ exports[`partida em equipes gravada 1`] = `
       "views": {
         "alex": {
           "category": "Teste",
-          "deadline": 18345,
+          "deadline": 32345,
           "difficulty": "hard",
           "drawer": {
             "id": "ana",
@@ -803,7 +803,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "ana": {
           "category": "Teste",
-          "deadline": 18345,
+          "deadline": 32345,
           "difficulty": "hard",
           "drawer": {
             "id": "ana",
@@ -891,7 +891,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "beto": {
           "category": "Teste",
-          "deadline": 18345,
+          "deadline": 32345,
           "difficulty": "hard",
           "drawer": {
             "id": "ana",
@@ -979,7 +979,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "bruna": {
           "category": "Teste",
-          "deadline": 18345,
+          "deadline": 32345,
           "difficulty": "hard",
           "drawer": {
             "id": "ana",
@@ -1068,7 +1068,7 @@ exports[`partida em equipes gravada 1`] = `
       },
     },
     {
-      "nextDeadline": 123345,
+      "nextDeadline": 152345,
       "now": 82345,
       "step": "segundo turno",
       "sync": [
@@ -1081,7 +1081,7 @@ exports[`partida em equipes gravada 1`] = `
       "views": {
         "alex": {
           "category": "Teste",
-          "deadline": 123345,
+          "deadline": 152345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -1150,7 +1150,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "ana": {
           "category": "Teste",
-          "deadline": 123345,
+          "deadline": 152345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -1219,7 +1219,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "beto": {
           "category": "Teste",
-          "deadline": 123345,
+          "deadline": 152345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -1292,7 +1292,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "bruna": {
           "category": "Teste",
-          "deadline": 123345,
+          "deadline": 152345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -1362,7 +1362,7 @@ exports[`partida em equipes gravada 1`] = `
       },
     },
     {
-      "nextDeadline": 98345,
+      "nextDeadline": 112345,
       "now": 92345,
       "step": "desenhista ausente",
       "sync": [
@@ -1375,7 +1375,7 @@ exports[`partida em equipes gravada 1`] = `
       "views": {
         "alex": {
           "category": "Teste",
-          "deadline": 98345,
+          "deadline": 112345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -1448,7 +1448,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "ana": {
           "category": "Teste",
-          "deadline": 98345,
+          "deadline": 112345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -1521,7 +1521,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "beto": {
           "category": "Teste",
-          "deadline": 98345,
+          "deadline": 112345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -1594,7 +1594,7 @@ exports[`partida em equipes gravada 1`] = `
         },
         "bruna": {
           "category": "Teste",
-          "deadline": 98345,
+          "deadline": 112345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -1669,7 +1669,7 @@ exports[`partida em equipes gravada 1`] = `
     },
     {
       "nextDeadline": null,
-      "now": 113345,
+      "now": 142345,
       "step": "desenhista saiu",
       "sync": [],
       "views": {
@@ -1715,7 +1715,7 @@ exports[`partida em equipes gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 113345,
+          "serverNow": 142345,
           "settings": {
             "drawSeconds": 90,
             "mode": "teams",
@@ -1771,7 +1771,7 @@ exports[`partida em equipes gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 113345,
+          "serverNow": 142345,
           "settings": {
             "drawSeconds": 90,
             "mode": "teams",
@@ -1827,7 +1827,7 @@ exports[`partida em equipes gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 113345,
+          "serverNow": 142345,
           "settings": {
             "drawSeconds": 90,
             "mode": "teams",
@@ -1845,7 +1845,7 @@ exports[`partida em equipes gravada 1`] = `
     },
     {
       "nextDeadline": null,
-      "now": 313345,
+      "now": 342345,
       "step": "fim",
       "sync": [],
       "views": {
@@ -1891,7 +1891,7 @@ exports[`partida em equipes gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 313345,
+          "serverNow": 342345,
           "settings": {
             "drawSeconds": 90,
             "mode": "teams",
@@ -1947,7 +1947,7 @@ exports[`partida em equipes gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 313345,
+          "serverNow": 342345,
           "settings": {
             "drawSeconds": 90,
             "mode": "teams",
@@ -2003,7 +2003,7 @@ exports[`partida em equipes gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 313345,
+          "serverNow": 342345,
           "settings": {
             "drawSeconds": 90,
             "mode": "teams",
@@ -2050,7 +2050,7 @@ exports[`partida individual gravada 1`] = `
   },
   "steps": [
     {
-      "nextDeadline": 15000,
+      "nextDeadline": 30000,
       "now": 0,
       "step": "início",
       "sync": [
@@ -2063,7 +2063,7 @@ exports[`partida individual gravada 1`] = `
       "views": {
         "alex": {
           "category": null,
-          "deadline": 15000,
+          "deadline": 30000,
           "difficulty": null,
           "drawer": {
             "id": "ana",
@@ -2129,7 +2129,7 @@ exports[`partida individual gravada 1`] = `
         },
         "ana": {
           "category": null,
-          "deadline": 15000,
+          "deadline": 30000,
           "difficulty": null,
           "drawer": {
             "id": "ana",
@@ -2211,7 +2211,7 @@ exports[`partida individual gravada 1`] = `
         },
         "beto": {
           "category": null,
-          "deadline": 15000,
+          "deadline": 30000,
           "difficulty": null,
           "drawer": {
             "id": "ana",
@@ -2277,7 +2277,7 @@ exports[`partida individual gravada 1`] = `
         },
         "bruna": {
           "category": null,
-          "deadline": 15000,
+          "deadline": 30000,
           "difficulty": null,
           "drawer": {
             "id": "ana",
@@ -3044,7 +3044,7 @@ exports[`partida individual gravada 1`] = `
       },
     },
     {
-      "nextDeadline": 141000,
+      "nextDeadline": 110000,
       "now": 82345,
       "step": "segundo turno",
       "sync": [
@@ -3056,9 +3056,9 @@ exports[`partida individual gravada 1`] = `
       ],
       "views": {
         "alex": {
-          "category": "Teste",
-          "deadline": 141000,
-          "difficulty": "medium",
+          "category": null,
+          "deadline": 110000,
+          "difficulty": null,
           "drawer": {
             "id": "beto",
             "name": "BETO",
@@ -3067,9 +3067,9 @@ exports[`partida individual gravada 1`] = `
           "feed": [],
           "gameId": "rabisco",
           "lastGuess": null,
-          "mask": "______",
+          "mask": null,
           "options": null,
-          "phase": "drawing",
+          "phase": "choosing",
           "role": "guesser",
           "round": 1,
           "scores": [
@@ -3122,9 +3122,9 @@ exports[`partida individual gravada 1`] = `
           "word": null,
         },
         "ana": {
-          "category": "Teste",
-          "deadline": 141000,
-          "difficulty": "medium",
+          "category": null,
+          "deadline": 110000,
+          "difficulty": null,
           "drawer": {
             "id": "beto",
             "name": "BETO",
@@ -3133,9 +3133,9 @@ exports[`partida individual gravada 1`] = `
           "feed": [],
           "gameId": "rabisco",
           "lastGuess": null,
-          "mask": "______",
+          "mask": null,
           "options": null,
-          "phase": "drawing",
+          "phase": "choosing",
           "role": "guesser",
           "round": 1,
           "scores": [
@@ -3188,9 +3188,9 @@ exports[`partida individual gravada 1`] = `
           "word": null,
         },
         "beto": {
-          "category": "Teste",
-          "deadline": 141000,
-          "difficulty": "medium",
+          "category": null,
+          "deadline": 110000,
+          "difficulty": null,
           "drawer": {
             "id": "beto",
             "name": "BETO",
@@ -3200,8 +3200,24 @@ exports[`partida individual gravada 1`] = `
           "gameId": "rabisco",
           "lastGuess": null,
           "mask": null,
-          "options": null,
-          "phase": "drawing",
+          "options": [
+            {
+              "category": "Teste",
+              "difficulty": "easy",
+              "text": "bola",
+            },
+            {
+              "category": "Teste",
+              "difficulty": "medium",
+              "text": "violão",
+            },
+            {
+              "category": "Teste",
+              "difficulty": "hard",
+              "text": "fotossíntese",
+            },
+          ],
+          "phase": "choosing",
           "role": "drawer",
           "round": 1,
           "scores": [
@@ -3251,16 +3267,12 @@ exports[`partida individual gravada 1`] = `
           "teamScores": null,
           "totalRounds": 1,
           "turnId": 2,
-          "word": {
-            "category": "Teste",
-            "difficulty": "medium",
-            "text": "violão",
-          },
+          "word": null,
         },
         "bruna": {
-          "category": "Teste",
-          "deadline": 141000,
-          "difficulty": "medium",
+          "category": null,
+          "deadline": 110000,
+          "difficulty": null,
           "drawer": {
             "id": "beto",
             "name": "BETO",
@@ -3269,9 +3281,9 @@ exports[`partida individual gravada 1`] = `
           "feed": [],
           "gameId": "rabisco",
           "lastGuess": null,
-          "mask": "______",
+          "mask": null,
           "options": null,
-          "phase": "drawing",
+          "phase": "choosing",
           "role": "guesser",
           "round": 1,
           "scores": [
@@ -3326,7 +3338,7 @@ exports[`partida individual gravada 1`] = `
       },
     },
     {
-      "nextDeadline": 98345,
+      "nextDeadline": 112345,
       "now": 92345,
       "step": "desenhista ausente",
       "sync": [
@@ -3339,7 +3351,7 @@ exports[`partida individual gravada 1`] = `
       "views": {
         "alex": {
           "category": "Teste",
-          "deadline": 98345,
+          "deadline": 112345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -3409,7 +3421,7 @@ exports[`partida individual gravada 1`] = `
         },
         "ana": {
           "category": "Teste",
-          "deadline": 98345,
+          "deadline": 112345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -3479,7 +3491,7 @@ exports[`partida individual gravada 1`] = `
         },
         "beto": {
           "category": "Teste",
-          "deadline": 98345,
+          "deadline": 112345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -3549,7 +3561,7 @@ exports[`partida individual gravada 1`] = `
         },
         "bruna": {
           "category": "Teste",
-          "deadline": 98345,
+          "deadline": 112345,
           "difficulty": "medium",
           "drawer": {
             "id": "beto",
@@ -3620,8 +3632,8 @@ exports[`partida individual gravada 1`] = `
       },
     },
     {
-      "nextDeadline": 119345,
-      "now": 113345,
+      "nextDeadline": 162345,
+      "now": 142345,
       "step": "desenhista saiu",
       "sync": [
         {
@@ -3633,8 +3645,8 @@ exports[`partida individual gravada 1`] = `
       "views": {
         "ana": {
           "category": "Teste",
-          "deadline": 119345,
-          "difficulty": "medium",
+          "deadline": 162345,
+          "difficulty": "hard",
           "drawer": {
             "id": "alex",
             "name": "ALEX",
@@ -3677,7 +3689,7 @@ exports[`partida individual gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 113345,
+          "serverNow": 142345,
           "settings": {
             "drawSeconds": 60,
             "mode": "solo",
@@ -3688,14 +3700,14 @@ exports[`partida individual gravada 1`] = `
           "turnId": 3,
           "word": {
             "category": "Teste",
-            "difficulty": "medium",
-            "text": "pé de moleque",
+            "difficulty": "hard",
+            "text": "gravidade",
           },
         },
         "beto": {
           "category": "Teste",
-          "deadline": 119345,
-          "difficulty": "medium",
+          "deadline": 162345,
+          "difficulty": "hard",
           "drawer": {
             "id": "alex",
             "name": "ALEX",
@@ -3738,7 +3750,7 @@ exports[`partida individual gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 113345,
+          "serverNow": 142345,
           "settings": {
             "drawSeconds": 60,
             "mode": "solo",
@@ -3749,14 +3761,14 @@ exports[`partida individual gravada 1`] = `
           "turnId": 3,
           "word": {
             "category": "Teste",
-            "difficulty": "medium",
-            "text": "pé de moleque",
+            "difficulty": "hard",
+            "text": "gravidade",
           },
         },
         "bruna": {
           "category": "Teste",
-          "deadline": 119345,
-          "difficulty": "medium",
+          "deadline": 162345,
+          "difficulty": "hard",
           "drawer": {
             "id": "alex",
             "name": "ALEX",
@@ -3799,7 +3811,7 @@ exports[`partida individual gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 113345,
+          "serverNow": 142345,
           "settings": {
             "drawSeconds": 60,
             "mode": "solo",
@@ -3810,15 +3822,15 @@ exports[`partida individual gravada 1`] = `
           "turnId": 3,
           "word": {
             "category": "Teste",
-            "difficulty": "medium",
-            "text": "pé de moleque",
+            "difficulty": "hard",
+            "text": "gravidade",
           },
         },
       },
     },
     {
       "nextDeadline": null,
-      "now": 313345,
+      "now": 342345,
       "step": "fim",
       "sync": [],
       "views": {
@@ -3864,7 +3876,7 @@ exports[`partida individual gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 313345,
+          "serverNow": 342345,
           "settings": {
             "drawSeconds": 60,
             "mode": "solo",
@@ -3917,7 +3929,7 @@ exports[`partida individual gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 313345,
+          "serverNow": 342345,
           "settings": {
             "drawSeconds": 60,
             "mode": "solo",
@@ -3970,7 +3982,7 @@ exports[`partida individual gravada 1`] = `
               "turnPoints": 0,
             },
           ],
-          "serverNow": 313345,
+          "serverNow": 342345,
           "settings": {
             "drawSeconds": 60,
             "mode": "solo",

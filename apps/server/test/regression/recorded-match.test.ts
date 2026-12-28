@@ -34,9 +34,9 @@ function record(settings: Partial<RabiscoSettings>) {
   game.setConnected(game.drawer, false);
   game.wait(10_000);
   snap('desenhista ausente');
-  game.wait(6000);
+  game.wait(20_000);
   game.setConnected('beto', true);
-  game.wait(15_000);
+  game.wait(30_000);
   game.leave(game.drawer);
   snap('desenhista saiu');
   game.wait(200_000);

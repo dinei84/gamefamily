@@ -60,7 +60,7 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
       case 'timeout':
         return this.timeout(ctx);
       case 'action':
-        return this.act(event.playerId, event.action, event.latencyMs, ctx);
+        return this.act(event, ctx);
     }
   }
 
@@ -132,15 +132,33 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
 
   // ---------- Ações ----------
 
-  private act(playerId: string, action: RabiscoAction, latencyMs: number, ctx: GameContext): GameEffect[] {
+  private act(
+    { playerId, action, latencyMs, fromHost }: Extract<GameEvent<RabiscoAction>, { type: 'action' }>,
+    ctx: GameContext,
+  ): GameEffect[] {
     // O prazo pode ter vencido um instante antes de o temporizador disparar.
     if (ctx.now >= this.state.turn.deadline) return NOTHING;
+    if (action.type === 'next') return fromHost ? this.skipReveal(action.turnId, ctx) : NOTHING;
     const role = roleOf(this.state, playerId);
     if (action.type === 'guess') {
       return role === 'guesser' ? this.guess(this.findPlayer(playerId)!, action, latencyMs, ctx) : NOTHING;
     }
     if (role !== 'drawer') return NOTHING;
+    if (action.type === 'pick') return this.pick(action.index);
     return action.type === 'choose' ? this.choose(action.index, ctx) : this.draw(playerId, action, ctx);
+  }
+
+  private skipReveal(turnId: number, ctx: GameContext): GameEffect[] {
+    const { turn } = this.state;
+    if (turn.phase !== 'reveal' || turnId !== turn.id) return NOTHING;
+    this.nextTurn(ctx);
+    return VIEW;
+  }
+
+  private pick(index: number): GameEffect[] {
+    const { turn } = this.state;
+    if (turn.phase === 'choosing') turn.picked = turn.options[index] ?? turn.picked;
+    return NOTHING;
   }
 
   private choose(index: number, ctx: GameContext): GameEffect[] {
@@ -197,7 +215,7 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
     const { turn } = this.state;
     if (ctx.now >= this.drawerGraceEnd()) this.endTurn(ctx);
     else if (ctx.now < turn.deadline) return NOTHING;
-    else if (turn.phase === 'choosing') this.startDrawing(pickRandom(turn.options, ctx.random), ctx);
+    else if (turn.phase === 'choosing') this.startDrawing(turn.picked ?? pickRandom(turn.options, ctx.random), ctx);
     else if (turn.phase === 'drawing') this.endTurn(ctx);
     else this.nextTurn(ctx);
     return VIEW;
@@ -259,6 +277,7 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
       phaseStartedAt: ctx.now,
       deadline: ctx.now + CHOOSE_SECONDS * 1000,
       options: this.deck.offer(ctx.random),
+      picked: null,
       word: null,
       drawing: new Drawing(),
       guessed: new Set(),

@@ -18,21 +18,21 @@ html:has(.rabisco) {
 
 .rabisco__layout {
   /* Altura do que não é folha; a folha fica com o resto. */
-  --chrome: 196px;
+  --chrome: 230px;
   --board: min(100cqw, calc(100cqh - var(--chrome)));
   display: grid;
   height: 100%;
-  grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
-  grid-template-areas: 'top' 'prompt' 'board' 'side';
+  grid-template: auto auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template-areas: 'top' 'live' 'prompt' 'board' 'side';
   gap: 4px;
 }
 
 .rabisco--drawer .rabisco__layout {
-  --chrome: 204px;
+  --chrome: 238px;
 }
 
 .rabisco--reveal .rabisco__layout {
-  --chrome: 250px;
+  --chrome: 284px;
 }
 
 /* ---------- Topo ---------- */
@@ -103,6 +103,141 @@ html:has(.rabisco) {
 
 .timer--hurry .timer__seconds {
   color: #a81d11;
+}
+
+/* ---------- Placar ao vivo ---------- */
+.live {
+  display: flex;
+  height: 30px;
+  min-width: 0;
+  grid-area: live;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.live__player {
+  display: flex;
+  max-width: 11rem;
+  height: 26px;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  border-radius: 13px;
+  background: #fff;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.live__player--me {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.live__player--guessed {
+  color: #fff;
+  background: var(--green);
+}
+
+.live__player--away {
+  opacity: 0.6;
+}
+
+.live__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live__score {
+  animation: score-bump 0.5s ease-out;
+}
+
+@keyframes score-bump {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+/* ---------- Comemoração ---------- */
+.celebration {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  overflow: hidden;
+  inset: 0;
+  align-items: start;
+  justify-items: center;
+  padding: 52px 12px 12px;
+  /* A partida continua por baixo: não rouba toques nem palpites. */
+  pointer-events: none;
+}
+
+.celebration__banner {
+  /* O nome fica sempre à frente dos confetes. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  border-radius: var(--wobble);
+  color: #fff;
+  background: var(--wax) var(--pink);
+  box-shadow: 0 4px 16px rgb(35 42 69 / 0.35);
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-align: center;
+  animation: celebrate 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+/* Com a vez encerrada não há desenho a atrapalhar: ocupa o centro. */
+.rabisco--reveal .celebration {
+  align-items: center;
+}
+
+.rabisco--reveal .celebration__banner {
+  flex-direction: column;
+  padding: 24px 32px;
+  font-size: 2rem;
+}
+
+.rabisco--reveal .celebration__emoji {
+  font-size: 4rem;
+}
+
+.celebration__piece {
+  position: absolute;
+  top: -40px;
+  left: var(--x);
+  font-size: var(--size);
+  animation: confetti var(--time) var(--delay) ease-in both;
+}
+
+@keyframes celebrate {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-8deg);
+  }
+}
+
+@keyframes confetti {
+  to {
+    transform: translate(var(--drift), 110vh) rotate(var(--spin));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration__piece {
+    display: none;
+  }
 }
 
 /* ---------- Palavra ---------- */
@@ -383,6 +518,7 @@ html:has(.rabisco) {
   min-height: 0;
   flex-direction: column;
   grid-row: 2 / -1;
+  grid-column: 1;
   gap: 16px;
   padding: 10px 8px;
   overflow-y: auto;
@@ -459,7 +595,20 @@ html:has(.rabisco) {
   outline: 3px solid var(--ink);
 }
 
+/* Sempre à mão, mesmo com as palavras rolando. */
+.choosing__ready {
+  position: sticky;
+  bottom: 0;
+  min-height: 56px;
+  flex: none;
+  font-size: 1.3rem;
+}
+
 /* ---------- Revelação ---------- */
+.reveal__next {
+  flex: none;
+}
+
 .reveal__word {
   min-height: 64px;
 }
@@ -666,7 +815,7 @@ html:has(.finished) {
     grid-template-areas: 'prompt top' 'board board' 'side side';
   }
 
-  .rabisco__layout:has(.guess) :is(.feed, .prompt__about, .topbar__round, .timer__track, .button--icon) {
+  .rabisco__layout:has(.guess) :is(.live, .feed, .prompt__about, .topbar__round, .timer__track, .button--icon) {
     display: none;
   }
 
@@ -684,8 +833,8 @@ html:has(.finished) {
 @container (min-width: 480px) and (min-aspect-ratio: 5/4) {
   .rabisco__layout:has(.board) {
     --board: min(100cqh, calc(100cqw - 272px));
-    grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 440px);
-    grid-template-areas: 'board top' 'board prompt' 'board side';
+    grid-template: auto auto auto minmax(0, 1fr) / auto minmax(0, 440px);
+    grid-template-areas: 'board top' 'board live' 'board prompt' 'board side';
     justify-content: center;
     column-gap: 8px;
   }
@@ -696,7 +845,7 @@ html:has(.finished) {
 }
 
 @container (min-width: 480px) and (max-height: 250px) {
-  .rabisco__layout:has(.guess) :is(.feed, .prompt__about, .topbar) {
+  .rabisco__layout:has(.guess) :is(.live, .feed, .prompt__about, .topbar) {
     display: none;
   }
 }
@@ -715,6 +864,11 @@ html:has(.finished) {
     padding: 10px 14px;
     border-radius: 4px;
     background: #fff;
+  }
+
+  /* Aqui o placar completo já está sempre à vista. */
+  .live {
+    display: none;
   }
 
   .side__scores {

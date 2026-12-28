@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 import { TrophyIcon } from '../../platform/icons';
 import { ConfirmButton, Sheet } from '../../platform/ui';
 import type { GameScreenProps } from '../types';
+import { Celebration } from './Celebration';
 import { Board } from './drawing/Board';
 import { DrawingController } from './drawing/controller';
 import type { Tool } from './drawing/useDrawInput';
 import { Feed, Feedback, GuessForm } from './Guessing';
+import { LiveScores } from './LiveScores';
 import { Podium } from './Podium';
 import { DifficultyTag, Prompt } from './Prompt';
 import { Scoreboard } from './Scoreboard';
@@ -67,10 +69,14 @@ export default function RabiscoScreen(props: GameScreenProps) {
     <main className={`rabisco rabisco--${view.phase} rabisco--${view.role}`}>
       <div className="rabisco__layout">
         <TopBar view={view} now={now} onOpenScores={() => setScoresOpen(true)} />
-        {view.phase === 'choosing' && <Choosing key={view.turnId} view={view} playerId={playerId} online={online} onChoose={(index) => send({ type: 'choose', index })} />}
+        {view.phase === 'choosing' && <Choosing key={view.turnId} view={view} playerId={playerId} online={online} send={send} />}
+        {(view.phase === 'drawing' || view.phase === 'reveal') && <LiveScores view={view} playerId={playerId} />}
         {view.phase === 'drawing' && <Drawing {...props} view={view} send={send} drawing={drawing} />}
-        {view.phase === 'reveal' && <Reveal view={view} playerId={playerId} drawing={drawing} />}
+        {view.phase === 'reveal' && (
+          <Reveal key={view.turnId} view={view} playerId={playerId} drawing={drawing} online={online} onNext={isHost ? () => send({ type: 'next', turnId: view.turnId }) : null} />
+        )}
       </div>
+      <Celebration view={view} playerId={playerId} />
       <Sheet open={scoresOpen} title="Placar" onClose={() => setScoresOpen(false)}>
         <Scoreboard view={view} playerId={playerId} />
         <div className="dialog__actions">
@@ -110,11 +116,12 @@ function TopBar({ view, now, onOpenScores }: { view: RabiscoView; now(): number;
   );
 }
 
-function Choosing({ view, playerId, online, onChoose }: { view: RabiscoView; playerId: string; online: boolean; onChoose(index: number): boolean }) {
+function Choosing({ view, playerId, online, send }: { view: RabiscoView; playerId: string; online: boolean; send(action: RabiscoAction): boolean }) {
   const [chosen, setChosen] = useState<number | null>(null);
-  // A escolha pode ter se perdido na queda: deixa escolher de novo.
+  const [ready, setReady] = useState(false);
+  // A confirmação pode ter se perdido na queda: deixa confirmar de novo.
   useEffect(() => {
-    if (!online) setChosen(null);
+    if (!online) setReady(false);
   }, [online]);
 
   if (!view.options) {
@@ -137,9 +144,9 @@ function Choosing({ view, playerId, online, onChoose }: { view: RabiscoView; pla
             key={index}
             type="button"
             className={`word-card word-card--${option.difficulty}`}
-            disabled={chosen !== null && chosen !== index}
+            disabled={ready && chosen !== index}
             aria-pressed={chosen === index}
-            onClick={() => chosen === null && onChoose(index) && setChosen(index)}
+            onClick={() => !ready && send({ type: 'pick', index }) && setChosen(index)}
           >
             <strong>{option.text}</strong>
             <span className="word-card__about">{option.category}</span>
@@ -148,6 +155,14 @@ function Choosing({ view, playerId, online, onChoose }: { view: RabiscoView; pla
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        className="button choosing__ready"
+        disabled={chosen === null || ready || !online}
+        onClick={() => chosen !== null && setReady(send({ type: 'choose', index: chosen }))}
+      >
+        {chosen === null ? 'Escolha uma palavra' : 'PRONTO!'}
+      </button>
     </div>
   );
 }
@@ -219,7 +234,16 @@ export function watchReason(view: RabiscoView, playerId: string): string {
   return 'Neste turno você só assiste.';
 }
 
-function Reveal({ view, playerId, drawing }: { view: RabiscoView; playerId: string; drawing: DrawingController }) {
+interface RevealProps {
+  view: RabiscoView;
+  playerId: string;
+  drawing: DrawingController;
+  online: boolean;
+  /** Só o anfitrião pode adiantar a próxima vez. */
+  onNext: (() => void) | null;
+}
+
+function Reveal({ view, playerId, drawing, online, onNext }: RevealProps) {
   const gains = view.scores.filter((score) => score.turnPoints > 0).sort((a, b) => b.turnPoints - a.turnPoints);
   const someoneGuessed = view.scores.some((score) => score.guessed);
   return (
@@ -244,6 +268,11 @@ function Reveal({ view, playerId, drawing }: { view: RabiscoView; playerId: stri
           </ul>
         ) : (
           <p className="gains__none">Ninguém acertou desta vez.</p>
+        )}
+        {onNext && (
+          <button type="button" className="button reveal__next" disabled={!online} onClick={onNext}>
+            Continuar agora
+          </button>
         )}
         <SideScores view={view} playerId={playerId} />
       </div>

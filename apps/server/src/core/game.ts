@@ -23,7 +23,7 @@ export type GameEvent<Action> =
   | { type: 'leave'; playerId: string }
   | { type: 'connection'; playerId: string; connected: boolean }
   /** latencyMs: latência de IDA estimada pelo servidor (RTT/2). */
-  | { type: 'action'; playerId: string; action: Action; latencyMs: number }
+  | { type: 'action'; playerId: string; action: Action; latencyMs: number; fromHost: boolean }
   /** O instante devolvido por nextDeadline() chegou. */
   | { type: 'timeout' };
 

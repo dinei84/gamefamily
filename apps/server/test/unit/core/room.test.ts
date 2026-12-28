@@ -317,7 +317,7 @@ describe('partida', () => {
     room.action(host.playerId, 'whisper');
     expect(host.connection.streams).toEqual(['sync', 'psiu']);
     expect(bia.connection.streams).toEqual(['sync', 'traço']);
-    expect(session.events[0]).toEqual({ type: 'action', playerId: host.playerId, action: 'stream', latencyMs: 42 });
+    expect(session.events[0]).toEqual({ type: 'action', playerId: host.playerId, action: 'stream', latencyMs: 42, fromHost: true });
   });
 
   it('ignora ação inválida ou fora da partida', async () => {

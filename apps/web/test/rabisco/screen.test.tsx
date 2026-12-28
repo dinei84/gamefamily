@@ -1,5 +1,5 @@
 import type { RabiscoStream, RabiscoView } from '@gamefamily/shared';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import { describeMask, rank } from '../../src/games/rabisco/labels';
@@ -27,16 +27,19 @@ function setup(view: Partial<RabiscoView>, patch: Partial<GameScreenProps> = {})
   return { props, update: (next: Partial<RabiscoView>) => result.rerender(<RabiscoScreen {...props} view={gameView(next)} />), ...result };
 }
 
-test('escolha: o desenhista toca numa das três palavras, uma vez só', async () => {
+test('escolha: o desenhista marca, muda de ideia e confirma no PRONTO, uma vez só', async () => {
   const options = [
     { text: 'sol', difficulty: 'easy', category: 'Natureza' },
     word,
     { text: 'saudade', difficulty: 'hard', category: 'Sentimentos' },
   ] as RabiscoView['options'];
   const { props } = setup({ phase: 'choosing', role: 'drawer', options, mask: null });
+  expect(screen.getByRole('button', { name: 'Escolha uma palavra' })).toBeDisabled();
+  await userEvent.click(screen.getByRole('button', { name: /saudade/ }));
   await userEvent.click(screen.getByRole('button', { name: /pão de queijo.*Média.*200 pts/ }));
-  await userEvent.click(screen.getByRole('button', { name: /pão de queijo/ }));
-  expect(props.send).toHaveBeenCalledExactlyOnceWith({ type: 'choose', index: 1 });
+  await userEvent.click(screen.getByRole('button', { name: 'PRONTO!' }));
+  await userEvent.click(screen.getByRole('button', { name: 'PRONTO!' }));
+  expect(vi.mocked(props.send).mock.calls).toEqual([[{ type: 'pick', index: 2 }], [{ type: 'pick', index: 1 }], [{ type: 'choose', index: 1 }]]);
   expect(screen.getByRole('button', { name: /sol/ })).toBeDisabled();
 });
 
@@ -45,9 +48,11 @@ test('escolha perdida numa queda de conexão pode ser refeita', async () => {
   const view = gameView({ phase: 'choosing', role: 'drawer', options, mask: null });
   const { props, rerender } = setup(view);
   await userEvent.click(screen.getByRole('button', { name: /bolo/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'PRONTO!' }));
   rerender(<RabiscoScreen {...props} view={view} online={false} />);
   rerender(<RabiscoScreen {...props} view={view} />);
   await userEvent.click(screen.getByRole('button', { name: /pizza/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'PRONTO!' }));
   expect(props.send).toHaveBeenLastCalledWith({ type: 'choose', index: 2 });
 });
 
@@ -167,6 +172,43 @@ test('revelação: palavra e pontos do turno', () => {
   expect(screen.getByText('pão de queijo')).toBeVisible();
   const gains = screen.getByRole('list', { name: 'Pontos do turno' });
   expect(within(gains).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Você+150', 'Bia desenhou+100']);
+});
+
+const hit = (id: number, playerId: string, name: string) => ({ id, playerId, name, kind: 'correct', points: 100 }) as const;
+
+test('acerto dispara a comemoração com o nome, junta acertos seguidos e some sozinha', () => {
+  vi.useFakeTimers();
+  try {
+    const { container, update } = setup({ feed: [hit(1, 'caio', 'Caio')] });
+    const banner = () => container.querySelector('.celebration__banner')?.textContent;
+    expect(banner()).toBeUndefined(); // acerto antigo, de antes de abrir a tela
+    const feed = [hit(1, 'caio', 'Caio'), hit(2, 'duda', 'Duda')];
+    update({ feed });
+    expect(banner()).toContain('Duda acertou!');
+    update({ phase: 'reveal', word, feed: [...feed, hit(3, 'ana', 'Ana')] });
+    expect(banner()).toContain('Você e Duda acertaram!');
+    act(() => void vi.advanceTimersByTime(5000));
+    expect(banner()).toBeUndefined();
+    update({ turnId: 2, feed: [{ id: 4, playerId: 'duda', name: 'Duda', kind: 'guess', text: 'bolo' }] });
+    expect(banner()).toBeUndefined();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('revelação: só o anfitrião pode continuar antes do tempo', async () => {
+  const { props, unmount } = setup({ phase: 'reveal', word });
+  await userEvent.click(screen.getByRole('button', { name: 'Continuar agora' }));
+  expect(props.send).toHaveBeenCalledExactlyOnceWith({ type: 'next', turnId: 1 });
+  unmount();
+  setup({ phase: 'reveal', word }, { playerId: 'bia' });
+  expect(screen.queryByRole('button', { name: 'Continuar agora' })).toBeNull();
+});
+
+test('placar ao vivo: do líder para o último, durante o desenho', () => {
+  setup({ scores: [score({ playerId: 'ana', name: 'Ana', score: 50 }), score({ playerId: 'bia', name: 'Bia', score: 90 })] });
+  const live = screen.getByRole('list', { name: 'Placar ao vivo' });
+  expect(within(live).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1º Bia 90', '2º Ana 50']);
 });
 
 test('revelação sem acertos', () => {

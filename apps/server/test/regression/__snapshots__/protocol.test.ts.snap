@@ -150,6 +150,24 @@ exports[`esquemas de entrada não mudaram 1`] = `
             "type": "integer",
           },
           "type": {
+            "const": "pick",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "index",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "index": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "type": {
             "const": "choose",
             "type": "string",
           },
@@ -157,6 +175,24 @@ exports[`esquemas de entrada não mudaram 1`] = `
         "required": [
           "type",
           "index",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "turnId": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "next",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "turnId",
         ],
         "type": "object",
       },

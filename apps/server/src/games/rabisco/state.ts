@@ -17,6 +17,8 @@ export interface Turn {
   phaseStartedAt: number;
   deadline: number;
   options: Word[];
+  /** Marcada pelo desenhista, ainda sem confirmar. */
+  picked: Word | null;
   word: Word | null;
   drawing: Drawing;
   guessed: Set<string>;

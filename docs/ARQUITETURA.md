@@ -19,7 +19,7 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 
 ## Regras do Rabisco
 
-- Turno: **escolha** (15 s, 3 palavras: fácil, média, difícil; sem escolha, sorteia uma) → **desenho** (60, 90 ou 120 s) → **revelação** (6 s).
+- Turno: **escolha** (30 s, 3 palavras: fácil, média, difícil; `pick` marca e `choose` confirma; no fim do tempo vale a marcada ou uma sorteada) → **desenho** (60, 90 ou 120 s) → **revelação** (20 s; o anfitrião pode encurtar com `next`).
 - Palpite certo vale `arred(base × (0,5 + 0,5 × tempo restante ÷ tempo total))`, com base 100, 200 ou 300.
 - **Individual** (mín. 2): em cada rodada todos desenham uma vez. O turno acaba quando todos os adivinhadores conectados acertam. O desenhista ganha `arred(base × 0,5 × acertos ÷ adivinhadores)` ao fim do turno.
 - **Equipes** (mín. 2 em cada): as equipes alternam; só a de quem desenha dá palpites, a outra assiste. O primeiro acerto encerra o turno e os pontos vão para a equipe (e aparecem no jogador que acertou). Cada rodada tem `2 × tamanho da maior equipe` turnos; a equipe menor repete desenhistas.

@@ -26,7 +26,7 @@ async function chooseWord(players: TestClient[], index = 0) {
 
 async function passReveal(players: TestClient[], turnId: number) {
   await everyone(players, (view) => view.phase === 'reveal');
-  server.scheduler.advance(6000);
+  server.scheduler.advance(20_000);
   await everyone(players, (view) => view.phase === 'finished' || view.turnId === turnId + 1);
 }
 

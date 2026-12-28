@@ -41,10 +41,12 @@ Verifique nesta ordem:
 
 ## Como se joga o Rabisco
 
-- Quem desenha recebe 3 palavras (fácil, média e difícil) e tem 15 segundos para escolher uma. Se não escolher, o jogo sorteia.
+- Quem desenha recebe 3 palavras (fácil, média e difícil) e tem 30 segundos para marcar uma e tocar em **PRONTO!**. Se o tempo acabar, vale a palavra marcada; sem nenhuma marcada, o jogo sorteia.
 - O desenho aparece ao vivo em todos os celulares, e os palpites são digitados. O tempo é de 60, 90 ou 120 segundos, conforme o anfitrião definir.
 - A palavra vale 100, 200 ou 300 pontos, conforme a dificuldade. Quanto antes o acerto, mais pontos: no fim do tempo, vale metade.
 - Acentos, maiúsculas e hífens não importam. Se faltar pouco, o jogo avisa "quase" só para quem palpitou.
+- A cada acerto, a tela comemora com o nome de quem acertou, e o placar ao vivo se atualiza na hora.
+- Entre uma vez e outra há 20 segundos de intervalo. O anfitrião pode tocar em **Continuar agora** para não esperar.
 
 O anfitrião escolhe o modo no começo:
 
@@ -63,6 +65,14 @@ npm run dev
 Abra <http://localhost:5173>. O Vite recarrega o front e encaminha a API para o servidor na porta 3000. Se mudar a porta do servidor com `PORT`, informe o endereço ao Vite com `SERVER_URL` (ex.: `http://localhost:3001`).
 
 Para rodar como os jogadores rodam: `npm run build` e `npm start`, tudo na porta 3000.
+
+### Branches
+
+Nada vai direto para a `main`, que é a versão de produção:
+
+1. Crie a branch de trabalho (`fix/...` ou `feat/...`) a partir da release atual (`release/x.y.z`).
+2. Junte o trabalho na release e teste a partida por ela.
+3. Só depois de aprovada, a release entra na `main`.
 
 ### Testes
 

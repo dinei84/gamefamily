@@ -65,6 +65,7 @@ export async function chooseWord(drawer: Page): Promise<string> {
   expect(words).toHaveLength(3);
   const index = words.findIndex((word) => word.length >= 5);
   await drawer.locator('.word-card').nth(Math.max(0, index)).click();
+  await drawer.getByRole('button', { name: 'PRONTO!' }).click();
   await expect(drawer.locator('.prompt__word')).toContainText(words[Math.max(0, index)]!);
   return words[Math.max(0, index)]!;
 }

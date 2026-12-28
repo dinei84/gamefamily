@@ -62,8 +62,8 @@ export class RabiscoGame {
     return this.view(this.drawer).word!.text;
   }
 
-  act(playerId: string, action: RabiscoAction, latencyMs = 0) {
-    return this.send({ type: 'action', playerId, action, latencyMs });
+  act(playerId: string, action: RabiscoAction, latencyMs = 0, fromHost = false) {
+    return this.send({ type: 'action', playerId, action, latencyMs, fromHost });
   }
 
   choose(index = 0) {

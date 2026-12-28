@@ -40,7 +40,12 @@ export const drawOpSchema = z.union([
 export type DrawOp = z.output<typeof drawOpSchema>;
 
 export const rabiscoActionSchema = z.discriminatedUnion('type', [
+  /** Marca uma palavra sem começar: é a que vale se o tempo de escolha acabar. */
+  z.object({ type: z.literal('pick'), index: z.number().int().min(0).max(2) }),
+  /** Confirma a palavra e começa o desenho. */
   z.object({ type: z.literal('choose'), index: z.number().int().min(0).max(2) }),
+  /** Só o anfitrião, na revelação: não espera o intervalo acabar. turnId evita pular a vez seguinte num toque duplo. */
+  z.object({ type: z.literal('next'), turnId: z.number().int() }),
   /** turnId evita que traço atrasado caia no turno seguinte. */
   z.object({ type: z.literal('draw'), turnId: z.number().int(), ops: z.array(drawOpSchema).min(1).max(MAX_BATCH_OPS) }),
   z.object({ type: z.literal('guess'), turnId: z.number().int(), text: z.string().trim().min(1).max(60) }),
@@ -61,8 +66,8 @@ export const PLAYOUT_DELAY_MS = 100;
 /** Máximo descontado do horário de um palpite por causa da latência medida pelo SERVIDOR. */
 export const MAX_LAG_COMPENSATION_MS = 250;
 
-export const CHOOSE_SECONDS = 15;
-export const REVEAL_SECONDS = 6;
+export const CHOOSE_SECONDS = 30;
+export const REVEAL_SECONDS = 20;
 /** Desenhista desconectado por mais que isso perde a vez. */
 export const DRAWER_GRACE_SECONDS = 10;
 

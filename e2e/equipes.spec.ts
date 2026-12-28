@@ -31,6 +31,7 @@ test('equipes: trocar de lado, adversário só assiste e o acerto encerra a vez'
     await expect(page.locator('.team-chip--A')).toHaveText(/^A [1-9]\d*$/);
     await expect(page.locator('.team-chip--B')).toHaveText('B 0');
   }
+  await ana.getByRole('button', { name: 'Continuar agora' }).click();
   await expect(caio.getByRole('heading', { name: 'Sua vez!' })).toBeVisible();
   await expect(ana.getByText('pela equipe B')).toBeVisible();
 });

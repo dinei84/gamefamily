@@ -39,6 +39,8 @@ test('três celulares: criar, entrar, desenhar, adivinhar e passar a vez', async
   await guess(bia, word.toUpperCase());
   await expect(bia.getByText(/Você acertou! \+\d+\. Agora/)).toBeVisible();
   await expect(bia.locator('.prompt__word')).toContainText(word);
+  for (const page of [ana, caio]) await expect(page.locator('.celebration')).toContainText('Bia acertou!');
+  await expect(ana.getByLabel('Placar ao vivo').getByRole('listitem').first()).toContainText('Bia');
   // Chegou depois do "quase": se ele fosse público, já estaria aqui.
   await expect(caio.getByLabel('Palpites')).toContainText('Bia acertou!');
   await expect(caio.getByLabel('Palpites').getByRole('listitem')).toHaveCount(2);
@@ -50,6 +52,10 @@ test('três celulares: criar, entrar, desenhar, adivinhar e passar a vez', async
     await expect(page.getByRole('list', { name: 'Pontos do turno' }).getByRole('listitem')).toHaveCount(3);
   }
   await expectSameDrawing(ana, [bia, caio]);
+
+  // Só o anfitrião adianta a próxima vez.
+  await expect(bia.getByRole('button', { name: 'Continuar agora' })).toHaveCount(0);
+  await ana.getByRole('button', { name: 'Continuar agora' }).click();
 
   // Próxima vez: folha em branco e placar somado.
   await expect(bia.getByRole('heading', { name: 'Sua vez!' })).toBeVisible();
@@ -71,7 +77,9 @@ test('partida mínima chega ao pódio e recomeça', async ({ phone }) => {
 
   const word = await chooseWord(ana);
   await guess(bia, word);
+  await ana.getByRole('button', { name: 'Continuar agora' }).click();
   await guess(ana, await chooseWord(bia));
+  await ana.getByRole('button', { name: 'Continuar agora' }).click();
 
   for (const page of [ana, bia]) {
     await expect(page.getByRole('heading', { name: /venceu!|Empate entre/ })).toBeVisible();

@@ -26,7 +26,7 @@ describe('módulo', () => {
 describe('escolha da palavra', () => {
   it('só o desenhista vê as três opções', () => {
     const game = new RabiscoGame();
-    expect(game.view('ana')).toMatchObject({ phase: 'choosing', role: 'drawer', deadline: 15_000, word: null });
+    expect(game.view('ana')).toMatchObject({ phase: 'choosing', role: 'drawer', deadline: 30_000, word: null });
     expect(game.view('ana').options!.map((option) => option.difficulty)).toEqual(['easy', 'medium', 'hard']);
     expect(game.view('bia')).toMatchObject({ role: 'guesser', options: null, word: null, mask: null, difficulty: null });
   });
@@ -40,12 +40,12 @@ describe('escolha da palavra', () => {
     expect(game.view('bia')).toMatchObject({ word: null, mask: '______-_____', difficulty: 'medium', category: 'Teste' });
   });
 
-  it('sem escolha em 15 s, sorteia uma das três', () => {
+  it('sem escolha em 30 s, sorteia uma das três', () => {
     const game = new RabiscoGame({ random: () => 0.99 });
-    game.wait(14_999);
+    game.wait(29_999);
     expect(game.view().phase).toBe('choosing');
     game.wait(1);
-    expect(game.view()).toMatchObject({ phase: 'drawing', difficulty: 'hard', deadline: 75_000 });
+    expect(game.view()).toMatchObject({ phase: 'drawing', difficulty: 'hard', deadline: 90_000 });
   });
 
   it('acordar antes da hora não muda nada', () => {
@@ -84,7 +84,7 @@ describe('desenho', () => {
     expect(game.session.syncFor()).toEqual([{ type: 'sync', turnId: 1, ops: STROKE }]);
     game.wait(60_000);
     expect(game.syncedOps()).toEqual(STROKE);
-    game.wait(6000);
+    game.wait(20_000);
     expect(game.session.syncFor()).toEqual([{ type: 'sync', turnId: 2, ops: [] }]);
   });
 });
@@ -168,6 +168,35 @@ describe('palpites', () => {
   });
 });
 
+describe('ritmo da partida', () => {
+  it('palavra marcada e não confirmada é a que vale no fim do tempo', () => {
+    const game = new RabiscoGame();
+    const marked = game.view('ana').options![2]!.text;
+    game.act('ana', { type: 'pick', index: 1 });
+    expect(game.act('ana', { type: 'pick', index: 2 })).toEqual([]);
+    game.act('bia', { type: 'pick', index: 0 });
+    expect(game.view().phase).toBe('choosing');
+    game.wait(30_000);
+    expect(game.view('ana')).toMatchObject({ phase: 'drawing', word: { text: marked } });
+  });
+
+  it('só o anfitrião encurta a revelação, e um toque repetido não pula a vez seguinte', () => {
+    const game = new RabiscoGame();
+    const next = { type: 'next', turnId: 1 } as const;
+    expect(game.act('bia', next, 0, true)).toEqual([]);
+    game.choose();
+    expect(game.act('bia', next, 0, true)).toEqual([]);
+    game.guess('bia');
+    game.guess('caio');
+    expect(game.act('ana', next)).toEqual([]);
+    expect(game.view().phase).toBe('reveal');
+    expect(game.act('bia', next, 0, true)).toEqual(VIEW);
+    expect(game.view()).toMatchObject({ phase: 'choosing', turnId: 2, deadline: 30_000 });
+    expect(game.act('bia', next, 0, true)).toEqual([]);
+    expect(game.view().turnId).toBe(2);
+  });
+});
+
 describe('partida individual', () => {
   it('encerra o turno quando todos acertam e só então paga o desenhista', () => {
     const game = new RabiscoGame();
@@ -175,7 +204,7 @@ describe('partida individual', () => {
     game.guess('bia');
     expect(game.scoreOf('ana')).toBe(0);
     game.guess('caio');
-    expect(game.view('caio')).toMatchObject({ phase: 'reveal', deadline: 6000, word: { text: 'gato' } });
+    expect(game.view('caio')).toMatchObject({ phase: 'reveal', deadline: 20_000, word: { text: 'gato' } });
     expect(game.scoreOf('ana')).toBe(50);
   });
 
@@ -186,7 +215,7 @@ describe('partida individual', () => {
     game.wait(60_000);
     expect(game.view().phase).toBe('reveal');
     expect(game.scoreOf('ana')).toBe(25);
-    game.wait(6000);
+    game.wait(20_000);
     game.choose();
     game.wait(60_000);
     expect(game.scoreOf('bia')).toBe(100);
@@ -199,7 +228,7 @@ describe('partida individual', () => {
       drawers.push(`${game.view().round}:${game.drawer}`);
       game.choose();
       if (game.drawer !== 'caio') game.guess('caio');
-      game.wait(66_000);
+      game.wait(80_000);
     }
     expect(drawers).toEqual(['1:ana', '1:bia', '1:caio', '2:ana', '2:bia', '2:caio']);
     expect(game.session.result()).toEqual({
@@ -222,7 +251,7 @@ describe('partida individual', () => {
     while (!game.session.result()) {
       game.choose();
       seen.push(game.word);
-      game.wait(66_000);
+      game.wait(80_000);
     }
     expect(new Set(seen).size).toBe(6);
   });
@@ -232,7 +261,7 @@ describe('partida individual', () => {
     game.choose(1);
     const drawn = game.word;
     for (let turn = 2; turn <= 7; turn++) {
-      game.wait(66_000);
+      game.wait(80_000);
       if (turn < 7) game.choose(0);
     }
     expect(game.view().turnId).toBe(7);
@@ -274,7 +303,7 @@ describe('presença', () => {
 
   it('a carência atravessa da escolha para o desenho', () => {
     const game = new RabiscoGame();
-    game.wait(12_000);
+    game.wait(27_000);
     game.setConnected('ana', false);
     game.wait(3000);
     expect(game.view().phase).toBe('drawing');
@@ -290,7 +319,7 @@ describe('presença', () => {
     expect(game.view('bia')).toMatchObject({ phase: 'reveal', drawer: { id: 'ana', name: 'ANA' } });
     expect(game.scoreOf('ana')).toBeUndefined();
     expect(game.scoreOf('bia')).toBe(100);
-    game.wait(6000);
+    game.wait(20_000);
     expect(game.drawer).toBe('bia');
   });
 
@@ -331,11 +360,11 @@ describe('presença', () => {
     expect(game.view().phase).toBe('drawing');
     game.guess('davi');
     const drawers = ['ana'];
-    game.wait(6000);
+    game.wait(20_000);
     while (!game.session.result()) {
       drawers.push(game.drawer);
       game.choose();
-      game.wait(66_000);
+      game.wait(80_000);
     }
     expect(drawers.slice(0, 2)).toEqual(['ana', 'bia']);
     expect(drawers.slice(2).sort()).toEqual(['ana', 'bia', 'davi']);
@@ -356,7 +385,7 @@ describe('presença', () => {
     game.choose();
     game.guess('bia');
     game.leave('caio');
-    game.wait(6000);
+    game.wait(20_000);
     game.leave('ana');
     expect(game.session.result()!.ranking).toEqual([{ playerId: 'bia', name: 'BIA', team: null, score: 100 }]);
 
@@ -406,7 +435,7 @@ describe('partida em equipes', () => {
       drawers.push(game.drawer);
       game.choose();
       if (game.drawer === 'ana') game.guess('alex');
-      game.wait(66_000);
+      game.wait(80_000);
     }
     expect(drawers).toEqual(['ana', 'beto', 'alex', 'bruna']);
     expect(game.session.result()).toMatchObject({ teamScores: { A: 100, B: 0 }, ranking: [{ playerId: 'alex', team: 'A' }, {}, {}, {}] });

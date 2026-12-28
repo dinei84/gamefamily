@@ -216,7 +216,7 @@ export class Room {
     const parsed = this.game.actionSchema.safeParse(input);
     if (!parsed.success) return;
     const latencyMs = player.connection?.latencyMs() ?? 0;
-    this.match.handle({ type: 'action', playerId, action: parsed.data, latencyMs });
+    this.match.handle({ type: 'action', playerId, action: parsed.data, latencyMs, fromHost: playerId === this.hostId });
   }
 
   close(): void {
