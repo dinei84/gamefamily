@@ -36,7 +36,8 @@ export function createHttp({ games, matches, lanUrls, webDist }: HttpDeps): Fast
   if (hasWeb) http.register(fastifyStatic, { root: webDist });
 
   http.setNotFoundHandler((request, reply) => {
-    const { pathname } = new URL(request.url, 'http://localhost');
+    // Sem `new URL`: caminhos como "//" chegam da rede e a fariam lançar exceção.
+    const pathname = request.url.split('?', 1)[0]!;
     const isPage = request.method === 'GET' && !/^\/api(\/|$)/.test(pathname) && extname(pathname) === '';
     if (!isPage) return reply.code(404).send({ message: 'Não encontrado.' });
     return hasWeb ? reply.sendFile('index.html') : reply.code(503).type('text/html').send(MISSING_WEB);

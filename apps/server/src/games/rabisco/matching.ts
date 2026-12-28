@@ -12,6 +12,8 @@ export function compareGuess(guess: string, word: string): GuessResult {
   if (target.length >= MIN_LETTERS_FOR_CLOSE && isOneEditAway(typed, target)) return 'close';
   // "gato preto" para "gato": publicar entregaria a palavra aos demais.
   if (containsPhrase(tokens, target)) return 'close';
+  // "os gatos" ou "meugato" também entregariam.
+  if (target.length >= MIN_LETTERS_FOR_CLOSE && typed.includes(target)) return 'close';
   return 'wrong';
 }
 

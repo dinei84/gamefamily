@@ -226,6 +226,18 @@ describe('partida individual', () => {
     }
     expect(new Set(seen).size).toBe(6);
   });
+
+  it('esgotadas as inéditas, volta a oferecer as recusadas antes das já desenhadas', () => {
+    const game = new RabiscoGame({ settings: { rounds: 3 } });
+    game.choose(1);
+    const drawn = game.word;
+    for (let turn = 2; turn <= 7; turn++) {
+      game.wait(66_000);
+      if (turn < 7) game.choose(0);
+    }
+    expect(game.view().turnId).toBe(7);
+    expect(game.view(game.drawer).options![1]!.text).not.toBe(drawn);
+  });
 });
 
 describe('presença', () => {
@@ -348,6 +360,13 @@ describe('presença', () => {
     game.leave('ana');
     expect(game.session.result()!.ranking).toEqual([{ playerId: 'bia', name: 'BIA', team: null, score: 100 }]);
 
+    const drawerAlone = new RabiscoGame();
+    drawerAlone.choose();
+    drawerAlone.guess('bia');
+    drawerAlone.leave('bia');
+    drawerAlone.leave('caio');
+    expect(drawerAlone.session.result()!.ranking).toMatchObject([{ playerId: 'ana', score: 50 }]);
+
     const other = new RabiscoGame({ players: [player('ana'), player('bia')] });
     other.choose();
     other.leave('bia');
@@ -401,12 +420,23 @@ describe('partida em equipes', () => {
     expect(game.view().teamScores).toEqual({ A: 100, B: 0 });
   });
 
-  it('termina se uma equipe fica sem ninguém', () => {
+  it('termina com o placar atual se uma equipe fica com menos de 2 por saída', () => {
     const game = teams();
+    game.choose();
+    game.guess('alex');
+    game.leave('bruna');
+    expect(game.view('beto').phase).toBe('finished');
+    expect(game.session.result()).toMatchObject({ teamScores: { A: 100, B: 0 }, ranking: [{ playerId: 'alex', score: 100 }, {}, {}] });
+  });
+
+  it('queda não encerra a partida, e equipe que segue com 2 continua após uma saída', () => {
+    const game = teams();
+    game.setConnected('beto', false);
+    game.setConnected('bruna', false);
+    expect(game.session.result()).toBeNull();
+    game.send({ type: 'join', player: player('bento', 'B') });
     game.leave('beto');
     expect(game.session.result()).toBeNull();
-    game.leave('bruna');
-    expect(game.session.result()).not.toBeNull();
   });
 
   it('quem entra no meio joga pela equipe indicada', () => {

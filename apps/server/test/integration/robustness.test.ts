@@ -1,5 +1,5 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
+import { createServer, get as httpGet } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -146,6 +146,28 @@ describe('HTTP', () => {
       for (const path of ['/api/nada', '/api', '/antigo.js']) expect((await get(path)).status).toBe(404);
     } finally {
       await rm(webDist, { recursive: true });
+    }
+  });
+
+  it('caminho que não forma uma URL válida não vira erro interno', async () => {
+    const { hostname, port } = new URL(server.url);
+    const status = await new Promise((resolve, reject) => {
+      httpGet({ hostname, port, path: '//' }, (response) => resolve(response.resume().statusCode)).on('error', reject);
+    });
+    expect(status).toBe(503);
+  });
+
+  it('encerra mesmo com uma conexão que nunca completou a entrada no Socket.IO', async () => {
+    const pending = new WebSocket(`${server.url.replace('http', 'ws')}/socket.io/?EIO=4&transport=websocket`);
+    await new Promise((resolve) => (pending.onopen = resolve));
+    try {
+      const outcome = await Promise.race([
+        server.close().then(() => 'encerrou'),
+        new Promise((resolve) => setTimeout(resolve, 2000, 'travou')),
+      ]);
+      expect(outcome).toBe('encerrou');
+    } finally {
+      pending.close();
     }
   });
 

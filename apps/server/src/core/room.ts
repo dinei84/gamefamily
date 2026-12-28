@@ -18,7 +18,7 @@ export interface RoomTimings {
 }
 
 export const DEFAULT_TIMINGS: RoomTimings = {
-  removeDisconnectedMs: 60_000,
+  removeDisconnectedMs: 5 * 60_000,
   hostGraceMs: 20_000,
   emptyRoomMs: 10 * 60_000,
 };
@@ -42,6 +42,7 @@ interface Player {
 }
 
 const EMPTY_TIMER = 'empty';
+const newToken = () => randomBytes(24).toString('base64url');
 const hostTimer = (playerId: string) => `host:${playerId}`;
 const removalTimer = (playerId: string) => `remove:${playerId}`;
 
@@ -70,18 +71,24 @@ export class Room {
   }
 
   join(name: string, connection: Connection): PlayerSession {
+    const key = nameKey(name);
+    const namesake = this.players.find((player) => nameKey(player.name) === key);
+    if (namesake?.connection) {
+      throw new AppError('NAME_TAKEN', 'Já existe alguém com esse nome na sala. Escolha outro.');
+    }
+    if (namesake) {
+      // Quem caiu e perdeu a sessão (outro navegador ou aparelho) recupera o lugar pelo nome.
+      namesake.token = newToken();
+      return this.resume(namesake.token, connection);
+    }
     if (this.players.length >= Math.min(MAX_PLAYERS, this.game.info.maxPlayers)) {
       throw new AppError('ROOM_FULL', 'A sala está cheia.');
-    }
-    const key = nameKey(name);
-    if (this.players.some((player) => nameKey(player.name) === key)) {
-      throw new AppError('NAME_TAKEN', 'Já existe alguém com esse nome na sala. Escolha outro.');
     }
     const player: Player = {
       id: randomUUID(),
       name,
       team: this.smallestTeam(),
-      token: randomBytes(24).toString('base64url'),
+      token: newToken(),
       connection,
       disconnectedAt: 0,
     };

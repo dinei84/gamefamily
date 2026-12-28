@@ -8,10 +8,7 @@ import {
   type RabiscoSettings,
 } from '@gamefamily/shared';
 import type { GameModule } from '../../core/game';
-import { RabiscoSession } from './session';
-
-const MIN_SOLO = 2;
-const MIN_PER_TEAM = 2;
+import { MIN_PER_TEAM, MIN_SOLO, RabiscoSession } from './session';
 
 export const rabisco: GameModule<RabiscoSettings, RabiscoAction> = {
   info: {

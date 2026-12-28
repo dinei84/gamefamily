@@ -155,6 +155,7 @@ describe('conexão', () => {
     expect(bia.room.players[0]).toMatchObject({ name: 'Bia', isHost: true });
     expect(await ana.request('game:start')).toMatchObject({ error: { code: 'NOT_IN_ROOM' } });
     expect(await ana.request('room:resume', ana.session)).toMatchObject({ error: { code: 'SESSION_NOT_FOUND' } });
+    expect(await ana.request('room:create', { name: 'Ana', gameId: 'rabisco' })).toMatchObject({ ok: true });
   });
 
   it('o servidor mede a latência sozinho e a desconta do palpite', async () => {

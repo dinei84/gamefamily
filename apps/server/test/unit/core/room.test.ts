@@ -20,7 +20,6 @@ class CounterSession implements GameSession<string> {
     this.events.push(event);
     if (event.type === 'timeout') this.deadline = null;
     if (event.type !== 'action') return [{ type: 'view' }];
-    if (event.action === 'boom') throw new Error('defeito no jogo');
     if (event.action === 'end') this.over = true;
     if (event.action === 'stream') return [{ type: 'stream', payload: 'traço', except: event.playerId }];
     if (event.action === 'whisper') return [{ type: 'streamTo', playerId: event.playerId, payload: 'psiu' }];
@@ -190,15 +189,28 @@ describe('configuração', () => {
 });
 
 describe('ausências', () => {
-  it('no lobby, remove quem ficou 60 s desconectado', () => {
+  it('no lobby, remove quem ficou 5 min desconectado', () => {
     const { room, enter } = createRoom();
     const bia = enter('Bia');
     room.disconnect(bia.playerId, bia.connection);
     expect(room.view().players[1]).toMatchObject({ name: 'Bia', connected: false });
-    scheduler.advance(59_999);
+    scheduler.advance(5 * 60_000 - 1);
     expect(names(room.view())).toEqual(['Ana', 'Bia']);
     scheduler.advance(1);
     expect(names(room.view())).toEqual(['Ana']);
+    expect(() => room.resume(bia.token, new FakeConnection())).toThrow(code('SESSION_NOT_FOUND'));
+  });
+
+  it('quem caiu e perdeu a sessão recupera o lugar pelo nome, e o token antigo deixa de valer', async () => {
+    const { room, host, enter } = createRoom();
+    const bia = enter('Bia');
+    await room.start(host.playerId);
+    room.disconnect(bia.playerId, bia.connection);
+    const back = enter('bia');
+    expect(back.playerId).toBe(bia.playerId);
+    expect(back.token).not.toBe(bia.token);
+    expect(room.view().players).toHaveLength(2);
+    expect(back.connection.views).not.toHaveLength(0);
     expect(() => room.resume(bia.token, new FakeConnection())).toThrow(code('SESSION_NOT_FOUND'));
   });
 
@@ -206,9 +218,9 @@ describe('ausências', () => {
     const { room, enter } = createRoom();
     const bia = enter('Bia');
     room.disconnect(bia.playerId, bia.connection);
-    scheduler.advance(50_000);
+    scheduler.advance(4 * 60_000);
     expect(room.resume(bia.token, new FakeConnection()).playerId).toBe(bia.playerId);
-    scheduler.advance(50_000);
+    scheduler.advance(4 * 60_000);
     expect(names(room.view())).toEqual(['Ana', 'Bia']);
   });
 
@@ -217,9 +229,9 @@ describe('ausências', () => {
     const bia = enter('Bia');
     room.disconnect(bia.playerId, bia.connection);
     await room.start(host.playerId);
-    scheduler.advance(300_000);
+    scheduler.advance(20 * 60_000);
     room.action(host.playerId, 'end');
-    scheduler.advance(59_999);
+    scheduler.advance(5 * 60_000 - 1);
     expect(names(room.view())).toEqual(['Ana', 'Bia']);
     scheduler.advance(1);
     expect(names(room.view())).toEqual(['Ana']);
@@ -324,6 +336,17 @@ describe('partida', () => {
     expect(session.events).toHaveLength(1);
     scheduler.advance(1);
     expect(session.events.at(-1)).toEqual({ type: 'timeout' });
+  });
+
+  it('defeito do jogo ao acordar é registrado sem derrubar o processo', async () => {
+    const { room, host } = await playing();
+    session.deadline = scheduler.now() + 1000;
+    room.action(host.playerId, 'x');
+    session.handle = () => {
+      throw new Error('defeito no jogo');
+    };
+    scheduler.advance(1000);
+    expect(onError).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: 'defeito no jogo' }));
   });
 
   it('avisa o jogo de entradas, quedas, voltas e saídas', async () => {
@@ -433,6 +456,29 @@ describe('início assíncrono', () => {
     expect(session.players).toHaveLength(3);
     expect(session.events.map((event) => event.type)).toEqual(['join', 'leave', 'connection']);
     expect(davi.connection.views.at(-1)).toMatchObject({ for: davi.playerId });
+  });
+
+  it('partida que acaba com as saídas ocorridas durante o início é salva uma única vez', async () => {
+    const open = closedGate();
+    const { room, host, enter } = createRoom();
+    const [bia, caio] = [enter('Bia'), enter('Caio')];
+    const save = vi.spyOn(persistence.matches, 'save');
+    vi.spyOn(counter, 'createSession').mockImplementationOnce(async ({ players }) => {
+      await gate;
+      session = new CounterSession(players);
+      session.handle = () => {
+        session.over = true;
+        return [];
+      };
+      return session;
+    });
+    const starting = room.start(host.playerId);
+    room.leave(bia.playerId);
+    room.leave(caio.playerId);
+    open();
+    await starting;
+    expect(room.view().status).toBe('finished');
+    expect(save).toHaveBeenCalledTimes(1);
   });
 
   it('se a criação falha, a sala continua no lobby e pode tentar de novo', async () => {

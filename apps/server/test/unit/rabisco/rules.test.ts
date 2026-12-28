@@ -27,6 +27,8 @@ describe('comparação de palpites', () => {
   it.each([
     ['gato preto', 'gato'],
     ['é o sol', 'sol'],
+    ['os gatos', 'gato'],
+    ['meugato', 'gato'],
     ['um guarda chuva azul', 'guarda-chuva'],
   ])('"%s" contém "%s" e por isso não pode ser publicado', (guess, word) =>
     expect(compareGuess(guess, word)).toBe('close'));

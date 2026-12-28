@@ -4,6 +4,7 @@ import {
   DRAWER_GRACE_SECONDS,
   MAX_LAG_COMPENSATION_MS,
   REVEAL_SECONDS,
+  TEAMS,
   type DrawOp,
   type RabiscoAction,
   type RabiscoSettings,
@@ -22,6 +23,9 @@ import { pickRandom, WordDeck } from './word-deck';
 
 const VIEW: GameEffect[] = [{ type: 'view' }];
 const NOTHING: GameEffect[] = [];
+
+export const MIN_SOLO = 2;
+export const MIN_PER_TEAM = 2;
 
 export class RabiscoSession implements GameSession<RabiscoAction> {
   private readonly state: RabiscoState;
@@ -122,8 +126,8 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
 
   private hasEnoughPlayers(): boolean {
     const { players, settings } = this.state;
-    if (players.length < 2) return false;
-    return settings.mode === 'solo' || new Set(players.map(({ team }) => team)).size === 2;
+    if (settings.mode === 'solo') return players.length >= MIN_SOLO;
+    return TEAMS.every((team) => players.filter((player) => player.team === team).length >= MIN_PER_TEAM);
   }
 
   // ---------- Ações ----------

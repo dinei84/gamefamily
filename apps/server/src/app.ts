@@ -51,6 +51,8 @@ export function buildApp({
   // Sockets abertos impediriam o Fastify de encerrar.
   http.addHook('preClose', async () => {
     io.disconnectSockets(true);
+    // Alcança também conexões que ainda não entraram no Socket.IO, que a linha acima não vê.
+    io.engine.close();
   });
   http.addHook('onClose', async () => {
     rooms.close();
