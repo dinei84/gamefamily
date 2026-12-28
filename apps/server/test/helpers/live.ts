@@ -107,7 +107,7 @@ export class TestClient {
 /** Cria uma sala e coloca os jogadores nela, na ordem; o primeiro é o anfitrião. */
 export async function openRoom(server: LiveServer, names: string[], settings: unknown = {}, gameId = 'rabisco'): Promise<TestClient[]> {
   const host = await server.connect();
-  const { code } = await host.enter('room:create', { name: names[0], gameId });
+  const { code } = await host.enter('room:create', { name: names[0] });
   const guests: TestClient[] = [];
   for (const name of names.slice(1)) {
     const guest = await server.connect();

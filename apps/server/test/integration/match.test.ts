@@ -143,7 +143,7 @@ describe('conexão', () => {
 
   it('entrar em outra sala tira o jogador da anterior', async () => {
     const [ana, bia] = (await openRoom(server, ['Ana', 'Bia'])) as [TestClient, TestClient];
-    await bia.enter('room:create', { name: 'Bia', gameId: 'rabisco' });
+    await bia.enter('room:create', { name: 'Bia' });
     await ana.until(() => ana.room.players.length === 1);
     expect(bia.room.code).toBe(bia.session.code);
   });
@@ -155,7 +155,7 @@ describe('conexão', () => {
     expect(bia.room.players[0]).toMatchObject({ name: 'Bia', isHost: true });
     expect(await ana.request('game:start')).toMatchObject({ error: { code: 'NOT_IN_ROOM' } });
     expect(await ana.request('room:resume', ana.session)).toMatchObject({ error: { code: 'SESSION_NOT_FOUND' } });
-    expect(await ana.request('room:create', { name: 'Ana', gameId: 'rabisco' })).toMatchObject({ ok: true });
+    expect(await ana.request('room:create', { name: 'Ana' })).toMatchObject({ ok: true });
   });
 
   it('o servidor mede a latência sozinho e a desconta do palpite', async () => {

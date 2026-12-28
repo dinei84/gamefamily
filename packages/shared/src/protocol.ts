@@ -13,10 +13,12 @@ export const MAX_PLAYERS = 16;
 const name = z.string().trim().min(1).max(16);
 const code = z.string().trim().toUpperCase().length(ROOM_CODE_LENGTH);
 
-export const createRoomSchema = z.object({ name, gameId: z.string().max(40) });
+/** A sala nasce sem jogo: o anfitrião escolhe lá dentro, quantas vezes quiser. */
+export const createRoomSchema = z.object({ name });
 export const joinRoomSchema = z.object({ code, name });
 export const resumeRoomSchema = z.object({ code, token: z.string().min(1).max(100) });
-export const configureSchema = z.object({ gameId: z.string().max(40), settings: z.unknown() });
+/** Sem `settings`, o jogo volta com as últimas regras usadas nesta sala. */
+export const configureSchema = z.object({ gameId: z.string().max(40), settings: z.unknown().optional() });
 export const setTeamSchema = z.object({ team: z.enum(TEAMS) });
 
 export type CreateRoomInput = z.input<typeof createRoomSchema>;
@@ -72,7 +74,8 @@ export interface PlayerView {
 export interface RoomView {
   code: string;
   status: 'lobby' | 'playing' | 'finished';
-  gameId: string;
+  /** null = nenhum jogo escolhido ainda. */
+  gameId: string | null;
   settings: unknown;
   /** O jogo, com as configurações atuais, é disputado por equipes? */
   usesTeams: boolean;

@@ -200,6 +200,32 @@ describe('contestação', () => {
     expect(game.view().scores.map(({ score }) => score)).toEqual([10, 10, 5, 5]);
   });
 
+  it('pausa: só o anfitrião, sem relógio, com votos abertos; o play segue para a próxima categoria', () => {
+    const game = four();
+    const pause = { type: 'pause', stepId: game.view().stepId } as const;
+    expect(game.act('bia', pause)).toEqual([]);
+    expect(game.act('ana', pause, true)).toEqual(VIEW);
+    expect(game.act('ana', pause, true)).toEqual([]);
+    expect(game.view()).toMatchObject({ phase: 'review', paused: true, deadline: null });
+    expect(game.session.nextDeadline()).toBeNull();
+    game.wait(10 * 60_000);
+    game.vote('ana', 'bia');
+    game.vote('caio', 'bia');
+    game.vote('ana', 'duda');
+    expect(game.view().review!.voting).toBe(true);
+    expect(game.view().paused).toBe(true);
+    expect(game.next(false)).toEqual([]);
+    expect(game.next()).toEqual(VIEW);
+    expect(game.view()).toMatchObject({ paused: false, deadline: game.now + 20_000, review: { category: 1 } });
+    expect(game.view().scores.map(({ score }) => score)).toEqual([10, 0, 5, 5]);
+  });
+
+  it('pausa só existe na conferência', () => {
+    const game = new Game();
+    game.wait(4000);
+    expect(game.act('ana', { type: 'pause', stepId: game.view().stepId }, true)).toEqual([]);
+  });
+
   it('votação sem votos suficientes até o prazo mantém a palavra', () => {
     const game = four();
     game.vote('ana', 'bia');

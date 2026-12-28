@@ -9,6 +9,11 @@
   padding-left: 6px;
 }
 
+.topbar__actions {
+  display: flex;
+  flex: none;
+}
+
 .topbar__round {
   display: grid;
   font-size: 0.85rem;
@@ -280,4 +285,18 @@ html:has(.finished) {
   align-items: center;
   justify-content: center;
   gap: 10px;
+}
+
+/* ---------- Convite à vista no computador do anfitrião ---------- */
+@media (min-width: 1080px) and (min-height: 560px) {
+  body:has(.stop, .finished) .invite-corner {
+    display: grid;
+  }
+}
+
+/* No Rabisco a folha ocupa quase tudo: só sobra margem em telas bem largas. */
+@media (min-width: 1900px) and (min-aspect-ratio: 16/9) {
+  body:has(.rabisco) .invite-corner {
+    display: grid;
+  }
 }

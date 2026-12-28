@@ -41,6 +41,7 @@ interface Player {
   disconnectedAt: number;
 }
 
+const CHOOSE_GAME = 'Escolha um jogo para começar.';
 const EMPTY_TIMER = 'empty';
 const newToken = () => randomBytes(24).toString('base64url');
 const hostTimer = (playerId: string) => `host:${playerId}`;
@@ -52,8 +53,11 @@ export class Room {
   private players: Player[] = [];
   private hostId = '';
   private status: RoomView['status'] = 'lobby';
-  private game: GameModule;
-  private settings: unknown;
+  /** null até o anfitrião escolher o primeiro jogo. */
+  private game: GameModule | null = null;
+  private settings: unknown = null;
+  /** Regras já usadas em cada jogo, para quem alterna entre eles. */
+  private readonly lastSettings = new Map<string, unknown>();
   private match: Match | null = null;
   /** Enquanto a sessão é criada (assíncrono), guarda o que aconteceu com os jogadores. */
   private pendingEvents: GameEvent<unknown>[] | null = null;
@@ -61,13 +65,10 @@ export class Room {
 
   constructor(
     readonly code: string,
-    gameId: string,
     private readonly deps: RoomDeps,
     private readonly onEmpty: () => void,
   ) {
     this.timers = new Timers(deps.scheduler, deps.onError);
-    this.game = this.findGame(gameId);
-    this.settings = this.game.settingsSchema.parse({});
   }
 
   join(name: string, connection: Connection): PlayerSession {
@@ -81,7 +82,7 @@ export class Room {
       namesake.token = newToken();
       return this.resume(namesake.token, connection);
     }
-    if (this.players.length >= Math.min(MAX_PLAYERS, this.game.info.maxPlayers)) {
+    if (this.players.length >= Math.min(MAX_PLAYERS, this.game?.info.maxPlayers ?? MAX_PLAYERS)) {
       throw new AppError('ROOM_FULL', 'A sala está cheia.');
     }
     const player: Player = {
@@ -147,10 +148,11 @@ export class Room {
     this.requireHost(playerId);
     this.requireLobby();
     const game = this.findGame(gameId);
-    const parsed = game.settingsSchema.safeParse(settings ?? {});
+    const parsed = game.settingsSchema.safeParse(settings ?? this.lastSettings.get(gameId) ?? {});
     if (!parsed.success) throw new AppError('INVALID_INPUT', 'Configuração inválida para este jogo.');
     this.game = game;
     this.settings = parsed.data;
+    this.lastSettings.set(gameId, parsed.data);
     this.broadcastRoom();
   }
 
@@ -165,14 +167,15 @@ export class Room {
     this.requireHost(playerId);
     this.requireNotStarting();
     if (this.status === 'playing') throw new AppError('WRONG_STATUS', 'A partida já está em andamento.');
+    const { game } = this;
     const blocked = this.startBlockedReason();
-    if (blocked) throw new AppError('CANNOT_START', blocked);
+    if (!game || blocked) throw new AppError('CANNOT_START', blocked ?? CHOOSE_GAME);
 
     const { persistence, random, scheduler } = this.deps;
     const pending: GameEvent<unknown>[] = [];
     this.pendingEvents = pending;
     try {
-      const session = await this.game.createSession({
+      const session = await game.createSession({
         players: this.players.map(toGamePlayer),
         settings: this.settings,
         ctx: {
@@ -212,7 +215,7 @@ export class Room {
 
   action(playerId: string, input: unknown): void {
     const player = this.requirePlayer(playerId);
-    if (this.status !== 'playing' || !this.match) return;
+    if (this.status !== 'playing' || !this.match || !this.game) return;
     const parsed = this.game.actionSchema.safeParse(input);
     if (!parsed.success) return;
     const latencyMs = player.connection?.latencyMs() ?? 0;
@@ -229,9 +232,9 @@ export class Room {
     return {
       code: this.code,
       status: this.status,
-      gameId: this.game.info.id,
+      gameId: this.game?.info.id ?? null,
       settings: this.settings,
-      usesTeams: this.game.usesTeams(this.settings),
+      usesTeams: this.game?.usesTeams(this.settings) ?? false,
       startBlockedReason: this.startBlockedReason(),
       players: this.players.map((player) => ({ ...toGamePlayer(player), isHost: player.id === this.hostId })),
     };
@@ -242,7 +245,7 @@ export class Room {
     const result: MatchResult = {
       id: randomUUID(),
       roomCode: this.code,
-      gameId: this.game.info.id,
+      gameId: this.game!.info.id,
       startedAt: this.match?.startedAt ?? scheduler.now(),
       finishedAt: scheduler.now(),
       ...outcome,
@@ -316,6 +319,7 @@ export class Room {
   }
 
   private startBlockedReason(): string | null {
+    if (!this.game) return CHOOSE_GAME;
     const { maxPlayers, name } = this.game.info;
     if (this.players.length > maxPlayers) return `${name} aceita no máximo ${maxPlayers} jogadores.`;
     return this.game.startBlockedReason(this.players.map(toGamePlayer), this.settings);

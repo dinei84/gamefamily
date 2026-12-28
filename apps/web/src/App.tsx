@@ -3,6 +3,7 @@ import { games } from './games/registry';
 import { useClient, useClientState } from './platform/ClientContext';
 import { ErrorBoundary } from './platform/ErrorBoundary';
 import { Home } from './platform/Home';
+import { InviteCorner } from './platform/Invite';
 import { Lobby } from './platform/Lobby';
 import { Notices } from './platform/Notices';
 import { Message } from './platform/ui';
@@ -59,7 +60,7 @@ function Screen() {
 
   if (room.status === 'lobby') return <Lobby room={room} playerId={session.playerId} />;
 
-  const game = games[room.gameId];
+  const game = games[room.gameId ?? ''];
   if (!game) {
     return (
       <Message title="Jogo desconhecido">
@@ -73,6 +74,7 @@ function Screen() {
   if (!gameView) return <Message title="Abrindo o jogo…" />;
 
   const { GameScreen } = game;
+  const isHost = room.players.some((player) => player.id === session.playerId && player.isHost);
   return (
     <ErrorBoundary>
       <Suspense fallback={<Message title="Abrindo o jogo…" />}>
@@ -89,6 +91,7 @@ function Screen() {
           onLeave={() => void client.leave()}
         />
       </Suspense>
+      {isHost && <InviteCorner code={room.code} />}
     </ErrorBoundary>
   );
 }

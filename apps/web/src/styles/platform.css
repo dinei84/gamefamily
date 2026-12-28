@@ -84,8 +84,75 @@
   font-size: 1.5rem;
 }
 
-.game-card .button {
-  margin-top: 8px;
+/* ---------- Convite durante o jogo ---------- */
+.invite-corner {
+  position: fixed;
+  z-index: 4;
+  bottom: 16px;
+  left: 16px;
+  display: none;
+  width: 176px;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.invite-corner svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.invite-corner strong {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+/* ---------- Escolha do jogo ---------- */
+.game-picker {
+  display: grid;
+  gap: 8px;
+}
+
+.game-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.game-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+
+.game-option > span {
+  display: grid;
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--wobble);
+  font-size: 0.9rem;
+}
+
+.game-option strong {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+}
+
+.game-option :checked + span {
+  border-color: var(--blue);
+  color: #fff;
+  background: var(--wax) var(--blue);
+}
+
+.game-option :focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
 @media (min-width: 760px) {

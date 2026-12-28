@@ -41,6 +41,7 @@ export class StopSession implements GameSession<StopAction> {
   private readonly settings: StopSettings;
   private readonly usedLetters = new Set<string>();
   private phase: Phase = 'letter';
+  /** Infinity = conferência pausada. */
   private deadline = 0;
   private stepId = 0;
   private round = 0;
@@ -77,7 +78,7 @@ export class StopSession implements GameSession<StopAction> {
   }
 
   nextDeadline(): number | null {
-    return this.phase === 'finished' ? null : this.deadline;
+    return this.phase === 'finished' || this.isPaused() ? null : this.deadline;
   }
 
   syncFor(): unknown[] {
@@ -103,7 +104,8 @@ export class StopSession implements GameSession<StopAction> {
       totalRounds: settings.rounds,
       stepId,
       letter,
-      deadline: finished ? null : this.deadline,
+      deadline: this.nextDeadline(),
+      paused: this.isPaused(),
       serverNow: now,
       stoppedBy: this.stoppedBy,
       answers: this.isWriting() ? (this.answers.get(playerId) ?? null) : null,
@@ -149,6 +151,7 @@ export class StopSession implements GameSession<StopAction> {
   private act({ playerId, action, fromHost }: Extract<GameEvent<StopAction>, { type: 'action' }>, ctx: GameContext): GameEffect[] {
     // O prazo pode ter vencido um instante antes de o temporizador disparar.
     if (ctx.now >= this.deadline || !this.find(playerId)) return NOTHING;
+    if (action.type === 'pause') return fromHost ? this.pause(action.stepId) : NOTHING;
     if (action.type === 'next') return fromHost ? this.skip(action.stepId, ctx) : NOTHING;
     if (action.round !== this.round) return NOTHING;
     if (action.type === 'fill') return this.fill(playerId, action.category, action.text);
@@ -195,9 +198,16 @@ export class StopSession implements GameSession<StopAction> {
     return VIEW;
   }
 
+  private pause(stepId: number): GameEffect[] {
+    if (stepId !== this.stepId || this.phase !== 'review' || this.isPaused()) return NOTHING;
+    this.deadline = Infinity;
+    return VIEW;
+  }
+
   private skip(stepId: number, ctx: GameContext): GameEffect[] {
     if (stepId !== this.stepId || (this.phase !== 'review' && this.phase !== 'score')) return NOTHING;
-    if (this.phase === 'review' && this.isVoting(this.judge())) return NOTHING;
+    // Na pausa não há prazo que encerre a votação: quem decide a hora de seguir é o anfitrião.
+    if (this.phase === 'review' && !this.isPaused() && this.isVoting(this.judge())) return NOTHING;
     this.advance(ctx);
     return VIEW;
   }
@@ -284,6 +294,10 @@ export class StopSession implements GameSession<StopAction> {
   }
 
   // ---------- Apoio ----------
+
+  private isPaused(): boolean {
+    return this.phase === 'review' && this.deadline === Infinity;
+  }
 
   private isWriting(): boolean {
     return this.phase === 'writing' || this.phase === 'stopping';

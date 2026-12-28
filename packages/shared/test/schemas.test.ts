@@ -21,7 +21,7 @@ describe('entrada em salas', () => {
   });
 
   it.each([{ name: '   ' }, { name: 'x'.repeat(17) }, { name: 5 }, {}])('recusa o nome em %j', (input) => {
-    expect(accepts(createRoomSchema, { gameId: 'rabisco', ...input })).toBe(false);
+    expect(accepts(createRoomSchema, input)).toBe(false);
   });
 
   it('o alfabeto dos códigos não tem caracteres ambíguos nem repetidos', () => {

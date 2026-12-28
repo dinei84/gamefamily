@@ -39,3 +39,8 @@ export const CopyIcon = () => (
     <path d="M9 8.5h10.5V20H9zM15 8V4H4.5v11.5H8.5" />
   </Icon>
 );
+export const InviteIcon = () => (
+  <Icon>
+    <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5M20 14v3M14 20h3M20 20v.1" />
+  </Icon>
+);

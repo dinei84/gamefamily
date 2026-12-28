@@ -9,11 +9,11 @@ import {
   type StopView,
 } from '@gamefamily/shared';
 import { useEffect, useState } from 'react';
-import { TrophyIcon } from '../../platform/icons';
 import { Finished } from '../common/Finished';
 import { Scoreboard } from '../common/Scoreboard';
 import { ScoreSheet } from '../common/ScoreSheet';
 import { Timer } from '../common/Timer';
+import { TopActions } from '../common/TopActions';
 import type { GameScreenProps } from '../types';
 import { Review } from './Review';
 import { Writing } from './Writing';
@@ -35,15 +35,16 @@ export default function StopScreen(props: GameScreenProps) {
   if (view.phase === 'finished') return <Finished {...props} scores={scores} isHost={isHost} />;
 
   const onNext = isHost ? () => void send({ type: 'next', stepId: view.stepId }) : null;
+  const onPause = isHost ? () => void send({ type: 'pause', stepId: view.stepId }) : null;
   const writing = view.phase === 'writing' || view.phase === 'stopping';
   return (
     <main className={`stop stop--${view.phase}`}>
-      <TopBar view={view} now={now} onOpenScores={() => setScoresOpen(true)} />
+      <TopBar view={view} now={now} inviteCode={isHost ? room.code : null} onOpenScores={() => setScoresOpen(true)} />
       {view.phase === 'letter' && <LetterDraw key={view.round} view={view} />}
       {writing && view.answers && <Writing key={view.round} view={view} answers={view.answers} online={online} send={send} />}
       {writing && !view.answers && <p className="stop__waiting">Você entra na próxima letra.</p>}
       {view.phase === 'review' && view.review && (
-        <Review view={view} review={view.review} playerId={playerId} online={online} send={send} onNext={onNext} />
+        <Review view={view} review={view.review} playerId={playerId} online={online} send={send} onPause={onPause} onNext={onNext} />
       )}
       {view.phase === 'score' && (
         <div className="stop__body stop__score">
@@ -66,7 +67,7 @@ export default function StopScreen(props: GameScreenProps) {
   );
 }
 
-function TopBar({ view, now, onOpenScores }: { view: StopView; now(): number; onOpenScores(): void }) {
+function TopBar({ view, now, inviteCode, onOpenScores }: { view: StopView; now(): number; inviteCode: string | null; onOpenScores(): void }) {
   const totalSeconds = {
     letter: LETTER_SECONDS,
     writing: view.settings.writeSeconds,
@@ -86,9 +87,8 @@ function TopBar({ view, now, onOpenScores }: { view: StopView; now(): number; on
         </strong>
       )}
       {view.deadline !== null && <Timer key={view.stepId} deadline={view.deadline} totalSeconds={totalSeconds} now={now} />}
-      <button type="button" className="button button--quiet button--icon" onClick={onOpenScores} aria-label="Ver placar e opções">
-        <TrophyIcon />
-      </button>
+      {view.paused && <p className="stop__paused">Pausado</p>}
+      <TopActions inviteCode={inviteCode} onOpenScores={onOpenScores} />
     </header>
   );
 }

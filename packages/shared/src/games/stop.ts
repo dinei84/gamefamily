@@ -49,6 +49,8 @@ export const stopActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('stop'), round: z.number().int() }),
   /** accept=false numa resposta ainda não contestada abre a votação. */
   z.object({ type: z.literal('vote'), round: z.number().int(), category: categoryIndex, playerId: z.string().max(100), accept: z.boolean() }),
+  /** Só o anfitrião, na conferência: o relógio some e a discussão dura o que precisar, até o `next`. */
+  z.object({ type: z.literal('pause'), stepId: z.number().int() }),
   /** Só o anfitrião: não espera o tempo da conferência ou do placar. */
   z.object({ type: z.literal('next'), stepId: z.number().int() }),
 ]);
@@ -113,7 +115,9 @@ export interface StopView {
   /** Muda a cada etapa. */
   stepId: number;
   letter: string;
+  /** null em finished e com a conferência pausada. */
   deadline: number | null;
+  paused: boolean;
   serverNow: number;
   stoppedBy: { id: string; name: string } | null;
   /** As respostas DESTE jogador, enquanto se escreve; as dos outros só aparecem na conferência. */

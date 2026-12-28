@@ -31,13 +31,20 @@ export const test = base.extend<Fixtures>({
 });
 export { expect };
 
-/** Cria a sala pelo formulário e devolve o código. */
-export async function createRoom(page: Page, name: string, url = '/'): Promise<string> {
+/** Abre a sala, já com o Rabisco escolhido, e devolve o código. */
+export async function createRoom(page: Page, name: string, url = '/', game = 'Rabisco'): Promise<string> {
   await page.goto(url);
   await page.getByLabel('Seu nome').fill(name);
-  await page.getByRole('button', { name: 'Criar sala de Rabisco' }).click();
+  await page.getByRole('button', { name: 'Abrir sala' }).click();
   await expect(page).toHaveURL(/\/sala\/[A-Z2-9]{4}$/);
+  await pickGame(page, game);
   return page.url().slice(-4);
+}
+
+export async function pickGame(host: Page, game: string): Promise<void> {
+  // O botão de rádio é invisível; quem recebe o toque é o cartão.
+  await host.locator('.game-option', { hasText: game }).click();
+  await expect(host.getByRole('radio', { name: game, exact: true })).toBeChecked();
 }
 
 /** Entra pelo link do convite. */

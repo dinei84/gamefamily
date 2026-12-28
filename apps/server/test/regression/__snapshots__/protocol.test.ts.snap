@@ -13,17 +13,12 @@ exports[`esquemas de entrada não mudaram 1`] = `
     },
     "required": [
       "gameId",
-      "settings",
     ],
     "type": "object",
   },
   "createRoomSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
-      "gameId": {
-        "maxLength": 40,
-        "type": "string",
-      },
       "name": {
         "maxLength": 16,
         "minLength": 1,
@@ -32,7 +27,6 @@ exports[`esquemas de entrada não mudaram 1`] = `
     },
     "required": [
       "name",
-      "gameId",
     ],
     "type": "object",
   },
@@ -481,6 +475,24 @@ exports[`esquemas de entrada não mudaram 1`] = `
           "category",
           "playerId",
           "accept",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "stepId": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "pause",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "stepId",
         ],
         "type": "object",
       },

@@ -6,11 +6,12 @@ interface ReviewProps {
   playerId: string;
   online: boolean;
   send(action: StopAction): boolean;
-  /** Só o anfitrião passa adiante. */
+  /** Só o anfitrião pausa e passa adiante. */
+  onPause: (() => void) | null;
   onNext: (() => void) | null;
 }
 
-export function Review({ view, review, playerId, online, send, onNext }: ReviewProps) {
+export function Review({ view, review, playerId, online, send, onPause, onNext }: ReviewProps) {
   const { categories } = view.settings;
   const vote = (authorId: string, accept: boolean) =>
     send({ type: 'vote', round: view.round, category: review.category, playerId: authorId, accept });
@@ -36,10 +37,28 @@ export function Review({ view, review, playerId, online, send, onNext }: ReviewP
           </li>
         ))}
       </ul>
-      {onNext && (
-        <button type="button" className="button stop__next" disabled={!online || review.voting} onClick={onNext}>
-          {review.voting ? 'Esperando os votos' : 'Continuar'}
-        </button>
+      {view.paused && (
+        <p className="stop__discuss" role="status">
+          Conferência pausada. Discutam à vontade: os votos continuam abertos.
+        </p>
+      )}
+      {onNext && onPause && (
+        <div className="stop__controls">
+          {view.paused ? (
+            <button type="button" className="button" disabled={!online} onClick={onNext}>
+              <span aria-hidden="true">▶</span> Play
+            </button>
+          ) : (
+            <>
+              <button type="button" className="button button--quiet" disabled={!online} onClick={onPause}>
+                Pausar
+              </button>
+              <button type="button" className="button" disabled={!online || review.voting} onClick={onNext}>
+                {review.voting ? 'Esperando os votos' : 'Continuar'}
+              </button>
+            </>
+          )}
+        </div>
       )}
     </div>
   );

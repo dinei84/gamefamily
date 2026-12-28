@@ -1,14 +1,15 @@
 import { ConfirmButton } from '../../platform/ui';
+import { InviteButton } from '../../platform/Invite';
 import type { GameScreenProps } from '../types';
 import { Podium } from './Podium';
 import type { Scores } from './scores';
 
-interface FinishedProps extends Pick<GameScreenProps, 'playerId' | 'onRestart' | 'onBackToLobby' | 'onLeave'> {
+interface FinishedProps extends Pick<GameScreenProps, 'room' | 'playerId' | 'onRestart' | 'onBackToLobby' | 'onLeave'> {
   scores: Scores;
   isHost: boolean;
 }
 
-export function Finished({ scores, playerId, isHost, onRestart, onBackToLobby, onLeave }: FinishedProps) {
+export function Finished({ scores, room, playerId, isHost, onRestart, onBackToLobby, onLeave }: FinishedProps) {
   return (
     <main className="finished">
       <Podium view={scores} playerId={playerId} />
@@ -19,11 +20,12 @@ export function Finished({ scores, playerId, isHost, onRestart, onBackToLobby, o
               Jogar de novo
             </button>
             <button className="button button--quiet" onClick={onBackToLobby}>
-              Voltar para a sala
+              Escolher outro jogo
             </button>
+            <InviteButton code={room.code} label="Convidar" />
           </>
         ) : (
-          <p role="status">O anfitrião decide se tem outra partida.</p>
+          <p role="status">O anfitrião escolhe o próximo jogo.</p>
         )}
         <ConfirmButton className="button button--quiet" question="Sair mesmo?" onConfirm={onLeave}>
           Sair

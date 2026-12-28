@@ -16,10 +16,9 @@ const REQUESTS = ['room:create', 'room:join', 'room:resume', 'room:configure', '
 
 describe('entradas inválidas', () => {
   it.each([
-    ['room:create', { name: '', gameId: 'rabisco' }, 'INVALID_INPUT'],
-    ['room:create', { name: 'x'.repeat(17), gameId: 'rabisco' }, 'INVALID_INPUT'],
+    ['room:create', { name: '' }, 'INVALID_INPUT'],
+    ['room:create', { name: 'x'.repeat(17) }, 'INVALID_INPUT'],
     ['room:create', null, 'INVALID_INPUT'],
-    ['room:create', { name: 'Ana', gameId: 'xadrez' }, 'GAME_NOT_FOUND'],
     ['room:join', { name: 'Ana', code: 'ABC' }, 'INVALID_INPUT'],
     ['room:join', { name: 'Ana', code: 'ZZZZ' }, 'ROOM_NOT_FOUND'],
     ['room:resume', { code: 'ZZZZ', token: 'x' }, 'ROOM_NOT_FOUND'],
@@ -49,7 +48,7 @@ describe('entradas inválidas', () => {
     await intruder.flush();
 
     const other = await server.connect();
-    await other.enter('room:create', { name: 'Ana', gameId: 'rabisco' });
+    await other.enter('room:create', { name: 'Ana' });
     expect(players[0]!.view.phase).toBe('choosing');
     expect(server.errors).toEqual([]);
   });

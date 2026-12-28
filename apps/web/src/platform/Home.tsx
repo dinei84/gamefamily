@@ -107,23 +107,16 @@ export function Home() {
       </form>
 
       <section className="home__games" aria-labelledby="games-title">
-        <h2 id="games-title">Ou comece uma sala nova</h2>
+        <h2 id="games-title">Ou abra uma sala</h2>
+        <button type="button" className="button button--blue" disabled={busy || !online} onClick={() => void enter((validName) => client.create(validName))}>
+          Abrir sala
+        </button>
+        <p>Chame a família e escolham os jogos lá dentro, um depois do outro:</p>
         <ul>
           {available.map((game) => (
             <li key={game.id} className="game-card">
               <h3>{game.name}</h3>
               <p>{game.description}</p>
-              <p className="hint">
-                De {game.minPlayers} a {game.maxPlayers} pessoas
-              </p>
-              <button
-                type="button"
-                className="button button--blue"
-                disabled={busy || !online}
-                onClick={() => void enter((validName) => client.create(validName, game.id))}
-              >
-                Criar sala de {game.name}
-              </button>
             </li>
           ))}
         </ul>

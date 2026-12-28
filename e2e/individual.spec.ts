@@ -85,7 +85,7 @@ test('partida mínima chega ao pódio e recomeça', async ({ phone }) => {
     await expect(page.getByRole('heading', { name: /venceu!|Empate entre/ })).toBeVisible();
     await expect(page.locator('.score')).toHaveCount(2);
   }
-  await expect(bia.getByText('O anfitrião decide se tem outra partida.')).toBeVisible();
+  await expect(bia.getByText('O anfitrião escolhe o próximo jogo.')).toBeVisible();
   await ana.getByRole('button', { name: 'Jogar de novo' }).click();
   await expect(ana.getByRole('heading', { name: 'Sua vez!' })).toBeVisible();
   await expect(bia.locator('.score__total')).toHaveText(['0', '0']);

@@ -1,10 +1,10 @@
 import { BASE_POINTS, CHOOSE_SECONDS, REVEAL_SECONDS, type RabiscoAction, type RabiscoStream, type RabiscoView } from '@gamefamily/shared';
 import { useEffect, useState } from 'react';
-import { TrophyIcon } from '../../platform/icons';
 import { Finished } from '../common/Finished';
 import { Scoreboard } from '../common/Scoreboard';
 import { ScoreSheet } from '../common/ScoreSheet';
 import { Timer } from '../common/Timer';
+import { TopActions } from '../common/TopActions';
 import type { GameScreenProps } from '../types';
 import { Celebration } from './Celebration';
 import { Board } from './drawing/Board';
@@ -47,7 +47,7 @@ export default function RabiscoScreen(props: GameScreenProps) {
   return (
     <main className={`rabisco rabisco--${view.phase} rabisco--${view.role}`}>
       <div className="rabisco__layout">
-        <TopBar view={view} now={now} onOpenScores={() => setScoresOpen(true)} />
+        <TopBar view={view} now={now} inviteCode={isHost ? room.code : null} onOpenScores={() => setScoresOpen(true)} />
         {view.phase === 'choosing' && <Choosing key={view.turnId} view={view} playerId={playerId} online={online} send={send} />}
         {(view.phase === 'drawing' || view.phase === 'reveal') && <LiveScores view={view} playerId={playerId} />}
         {view.phase === 'drawing' && <Drawing {...props} view={view} send={send} drawing={drawing} />}
@@ -61,7 +61,7 @@ export default function RabiscoScreen(props: GameScreenProps) {
   );
 }
 
-function TopBar({ view, now, onOpenScores }: { view: RabiscoView; now(): number; onOpenScores(): void }) {
+function TopBar({ view, now, inviteCode, onOpenScores }: { view: RabiscoView; now(): number; inviteCode: string | null; onOpenScores(): void }) {
   const totalSeconds = { choosing: CHOOSE_SECONDS, drawing: view.settings.drawSeconds, reveal: REVEAL_SECONDS, finished: 0 }[view.phase];
   return (
     <header className="topbar">
@@ -76,9 +76,7 @@ function TopBar({ view, now, onOpenScores }: { view: RabiscoView; now(): number;
         )}
       </p>
       {view.deadline !== null && <Timer key={view.phase + view.turnId} deadline={view.deadline} totalSeconds={totalSeconds} now={now} />}
-      <button type="button" className="button button--quiet button--icon" onClick={onOpenScores} aria-label="Ver placar e opções">
-        <TrophyIcon />
-      </button>
+      <TopActions inviteCode={inviteCode} onOpenScores={onOpenScores} />
     </header>
   );
 }

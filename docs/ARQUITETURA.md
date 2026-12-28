@@ -35,12 +35,15 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - STOP exige todas as categorias com a letra certa. Letras não se repetem na partida.
 - Cada tecla envia `fill`; o servidor só reenvia a visão quando muda o número de categorias preenchidas. Respostas alheias só saem do servidor na conferência da sua categoria.
 - Votação: votam os conectados, menos o autor. Anula com `piso(votantes ÷ 2) + 1` votos contra; empate e abstenção mantêm a palavra. A primeira contestação de cada palavra garante pelo menos 15 s de prazo.
+- `pause` (anfitrião) tira o prazo da conferência; o `next` seguinte fecha a categoria com os votos do momento, mesmo que falte alguém votar.
 - O anfitrião encurta a conferência e o placar com `next`, mas não enquanto houver votação que ainda possa mudar.
 - Pontos: 15 (única válida na categoria), 10 (diferente), 5 (repetida, ignorando acentos, caixa e pontuação). Resposta anulada não conta como repetida.
 - Quem entra durante a escrita já joga; depois dela, espera a próxima letra.
 
 ## Salas e reconexão
 
+- A sala nasce sem jogo (`gameId: null`). Fora de partida, o anfitrião escolhe e troca o jogo com `room:configure`; sem `settings`, voltam as últimas regras usadas nele.
+- Dá para entrar a qualquer momento. O que acontece com quem chega no meio é regra de cada jogo (evento `join`).
 - Queda de conexão não tira ninguém na hora: o aparelho retoma o lugar com um token secreto. Fora de partida, a ausência por 5 min remove o jogador.
 - Quem perdeu o token recupera o lugar entrando com o mesmo nome, se o dono anterior estiver desconectado. É uma escolha de conveniência para uso em família: não há senha.
 - Anfitrião ausente por 20 s passa a função ao conectado mais antigo. Sala sem ninguém conectado por 10 min é apagada.

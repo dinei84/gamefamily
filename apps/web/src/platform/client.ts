@@ -154,8 +154,8 @@ export class RoomClient {
   }
 
   // ---------- Sala ----------
-  create(name: string, gameId: string): Promise<Result<PlayerSession>> {
-    return this.enter(name, (ack) => this.timed.emit('room:create', { name, gameId }, ack));
+  create(name: string): Promise<Result<PlayerSession>> {
+    return this.enter(name, (ack) => this.timed.emit('room:create', { name }, ack));
   }
 
   join(name: string, code: string): Promise<Result<PlayerSession>> {

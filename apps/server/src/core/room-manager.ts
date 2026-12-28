@@ -13,9 +13,9 @@ export class RoomManager {
 
   constructor(private readonly deps: RoomDeps) {}
 
-  create(input: { name: string; gameId: string }, connection: Connection): RoomEntry {
+  create(input: { name: string }, connection: Connection): RoomEntry {
     const code = this.unusedCode();
-    const room = new Room(code, input.gameId, this.deps, () => this.rooms.delete(code));
+    const room = new Room(code, this.deps, () => this.rooms.delete(code));
     const session = room.join(input.name, connection);
     this.rooms.set(code, room);
     return { room, session };

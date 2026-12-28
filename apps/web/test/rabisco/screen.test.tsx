@@ -223,7 +223,7 @@ test('fim: vencedor e ações do anfitrião', async () => {
   const { props } = setup({ phase: 'finished', drawer: null, deadline: null, scores: finalScores });
   expect(screen.getByRole('heading', { name: 'Bia venceu!' })).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Jogar de novo' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Voltar para a sala' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Escolher outro jogo' }));
   expect(props.onRestart).toHaveBeenCalledOnce();
   expect(props.onBackToLobby).toHaveBeenCalledOnce();
 });

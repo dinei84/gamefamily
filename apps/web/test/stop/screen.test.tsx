@@ -17,6 +17,7 @@ const stopView = (patch: Partial<StopView> = {}): StopView => ({
   stepId: 2,
   letter: 'B',
   deadline: Date.now() + 60_000,
+  paused: false,
   serverNow: Date.now(),
   stoppedBy: null,
   answers: ['', '', '', ''],
@@ -102,6 +103,24 @@ test('conferência: votação com contagem, e o anfitrião espera', async () => 
   expect(theirs).toHaveTextContent('1 de 2 votos para anular');
   await userEvent.click(within(theirs).getByRole('button', { name: 'Vale' }));
   expect(props.send).toHaveBeenCalledWith({ type: 'vote', round: 1, category: 1, playerId: 'bia', accept: true });
+});
+
+test('pausa: o anfitrião para o relógio e dá play, mesmo com votação aberta', async () => {
+  const { props, update } = setup(review([answer({ contest })]));
+  await userEvent.click(screen.getByRole('button', { name: 'Pausar' }));
+  expect(props.send).toHaveBeenLastCalledWith({ type: 'pause', stepId: 2 });
+  update({ ...review([answer({ contest })], true), paused: true, deadline: null });
+  expect(screen.queryByRole('timer')).toBeNull();
+  expect(screen.getByText(/Conferência pausada/)).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: /Play/ }));
+  expect(props.send).toHaveBeenLastCalledWith({ type: 'next', stepId: 2 });
+});
+
+test('pausa: os demais só veem o aviso', () => {
+  setup({ ...review([answer({})]), paused: true, deadline: null }, { playerId: 'bia' });
+  expect(screen.getByText(/Conferência pausada/)).toBeVisible();
+  expect(screen.queryByRole('button', { name: /Play|Pausar/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Convidar para a sala' })).toBeNull();
 });
 
 test('só o anfitrião continua', async () => {

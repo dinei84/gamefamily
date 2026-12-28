@@ -46,18 +46,19 @@ describe('Home', () => {
     expect(socket.sentOf('room:join')).toEqual([[{ name: 'Ana', code: 'ABCD' }]]);
   });
 
-  test('lista os jogos do servidor e cria a sala', async () => {
+  test('lista os jogos do servidor e abre a sala sem escolher nenhum', async () => {
     socket.replies['room:create'] = () => ok({ code: 'WXYZ', playerId: 'ana', token: 't' });
     await open();
     await userEvent.type(screen.getByLabelText('Seu nome'), 'Ana');
-    await userEvent.click(await screen.findByRole('button', { name: 'Criar sala de Rabisco' }));
-    expect(socket.sentOf('room:create')).toEqual([[{ name: 'Ana', gameId: 'rabisco' }]]);
+    expect(await screen.findByRole('heading', { name: 'Rabisco' })).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir sala' }));
+    expect(socket.sentOf('room:create')).toEqual([[{ name: 'Ana' }]]);
     expect(window.location.pathname).toBe('/sala/WXYZ');
   });
 
   test('sem nome não envia e explica', async () => {
     await open();
-    await userEvent.click(await screen.findByRole('button', { name: 'Criar sala de Rabisco' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir sala' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Escreva seu nome');
     expect(socket.sentOf('room:create')).toEqual([]);
   });
@@ -91,6 +92,19 @@ describe('Lobby', () => {
     expect(socket.sentOf('room:configure')).toEqual([[{ gameId: 'rabisco', settings: { mode: 'teams', rounds: 2, drawSeconds: 90 } }]]);
     await userEvent.click(screen.getByRole('button', { name: 'Começar partida' }));
     expect(socket.sentOf('game:start')).toHaveLength(1);
+  });
+
+  test('sala sem jogo: o anfitrião escolhe, os demais aguardam', async () => {
+    socket.replies['room:configure'] = () => ok(null);
+    const empty = roomView({ gameId: null, settings: null, startBlockedReason: 'Escolha um jogo para começar.' });
+    await open(joined('ana'));
+    await receive('room:state', empty);
+    expect(screen.getByRole('button', { name: 'Começar partida' })).toBeDisabled();
+    await userEvent.click(await screen.findByRole('radio', { name: 'Rabisco' }));
+    expect(socket.sentOf('room:configure')).toEqual([[{ gameId: 'rabisco' }]]);
+    await receive('room:state', { ...empty, players: empty.players.map((p) => ({ ...p, isHost: p.id === 'bia' })) });
+    expect(screen.getByText('Bia está escolhendo o jogo.')).toBeVisible();
+    expect(screen.queryByRole('radio')).toBeNull();
   });
 
   test('explica por que não pode iniciar', async () => {
@@ -152,4 +166,15 @@ test('com a partida em andamento abre a tela do jogo registrado', async () => {
   await receive('room:state', roomView({ status: 'playing' }));
   await receive('game:view', gameView());
   await waitFor(() => expect(screen.getByLabelText('Seu palpite')).toBeVisible());
+});
+
+test('no meio do jogo, só o anfitrião tem o convite à mão', async () => {
+  await open(joined('ana'));
+  await receive('room:state', roomView({ status: 'playing' }));
+  await receive('game:view', gameView());
+  await userEvent.click(await screen.findByRole('button', { name: 'Convidar para a sala' }));
+  const dialog = screen.getByRole('dialog', { name: 'Convidar' });
+  expect(await within(dialog).findByText(/\/sala\/ABCD$/)).toBeVisible();
+  await receive('room:state', roomView({ status: 'playing', players: roomView().players.map((p) => ({ ...p, isHost: p.id === 'bia' })) }));
+  expect(screen.queryByRole('button', { name: 'Convidar para a sala' })).toBeNull();
 });

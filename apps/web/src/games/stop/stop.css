@@ -298,11 +298,36 @@ html:has(.stop) {
   background: var(--vote);
 }
 
-.stop__next {
+.stop__controls {
   position: sticky;
   bottom: 0;
+  display: flex;
   flex: none;
+  gap: 8px;
   margin-top: auto;
+  padding-top: 6px;
+  background: var(--card-stop);
+}
+
+.stop__controls .button:last-child {
+  flex: 1;
+}
+
+.stop__discuss {
+  flex: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--card-yellow);
+  font-weight: 700;
+  text-align: center;
+}
+
+.stop__paused {
+  flex: 1;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .stop__score .scores {

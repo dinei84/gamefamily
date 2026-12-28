@@ -27,7 +27,7 @@ describe('entrada', () => {
     socket.replies['room:create'] = () => ok(credentials);
     const client = new RoomClient(socket.asSocket, null);
     socket.open();
-    await client.create('Ana', 'rabisco');
+    await client.create('Ana');
     expect(client.getState().session).toEqual(saved);
     expect(loadTabSession()).toEqual(saved);
     expect(loadDeviceSession()).toEqual(saved);

@@ -95,7 +95,8 @@ beforeEach(async () => {
 
 function createRoom(name = 'Ana') {
   const connection = new FakeConnection();
-  const { room, session: credentials } = rooms.create({ name, gameId: 'counter' }, connection);
+  const { room, session: credentials } = rooms.create({ name }, connection);
+  room.configure(credentials.playerId, 'counter', undefined);
   const enter = (guest: string) => {
     const guestConnection = new FakeConnection();
     const entry = rooms.join({ code: room.code, name: guest }, guestConnection);
@@ -125,7 +126,7 @@ describe('entrada na sala', () => {
       timings: DEFAULT_TIMINGS,
       onError,
     });
-    const create = () => manager.create({ name: 'Ana', gameId: 'counter' }, new FakeConnection()).room.code;
+    const create = () => manager.create({ name: 'Ana' }, new FakeConnection()).room.code;
     expect(create()).toBe('AAAA');
     expect(create()).not.toBe('AAAA');
   });
@@ -150,7 +151,25 @@ describe('entrada na sala', () => {
     ['b', 'c', 'd'].forEach(enter);
     expect(() => enter('e')).toThrow(code('ROOM_FULL'));
     expect(() => rooms.join({ code: '????', name: 'x' }, new FakeConnection())).toThrow(code('ROOM_NOT_FOUND'));
-    expect(() => rooms.create({ name: 'x', gameId: 'nada' }, new FakeConnection())).toThrow(code('GAME_NOT_FOUND'));
+    const { room, host } = createRoom();
+    expect(() => room.configure(host.playerId, 'nada', {})).toThrow(code('GAME_NOT_FOUND'));
+  });
+
+  it('abre sem jogo: dá para entrar, mas não para começar', async () => {
+    const connection = new FakeConnection();
+    const { room, session: host } = rooms.create({ name: 'Ana' }, connection);
+    rooms.join({ code: room.code, name: 'Bia' }, new FakeConnection());
+    expect(connection.room).toMatchObject({ gameId: null, usesTeams: false, startBlockedReason: 'Escolha um jogo para começar.' });
+    await expect(room.start(host.playerId)).rejects.toThrow(code('CANNOT_START'));
+    room.configure(host.playerId, 'counter', undefined);
+    expect(connection.room).toMatchObject({ gameId: 'counter', settings: { teams: false }, startBlockedReason: null });
+  });
+
+  it('voltar a um jogo recupera as últimas regras dele', () => {
+    const { room, host } = createRoom();
+    room.configure(host.playerId, 'counter', { teams: true });
+    room.configure(host.playerId, 'counter', undefined);
+    expect(host.connection.room.settings).toEqual({ teams: true });
   });
 
   it('equilibra as equipes', () => {
