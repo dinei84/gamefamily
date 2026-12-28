@@ -118,7 +118,7 @@ describe('HTTP', () => {
   it('informa jogos e endereços com a porta do servidor', async () => {
     const info = await (await get('/api/info')).json();
     expect(info).toEqual({
-      games: [expect.objectContaining({ id: 'rabisco', minPlayers: 2, maxPlayers: 16 })],
+      games: ['rabisco', 'stop'].map((id) => expect.objectContaining({ id, minPlayers: 2, maxPlayers: 16 })),
       lanUrls: [`http://192.168.0.10:${new URL(server.url).port}`],
     });
   });

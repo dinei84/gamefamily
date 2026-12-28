@@ -1,6 +1,6 @@
-import { TEAMS, type RabiscoView } from '@gamefamily/shared';
-import { joinNames, rank } from './labels';
+import { TEAMS } from '@gamefamily/shared';
 import { Scoreboard } from './Scoreboard';
+import { joinNames, rank, type Scores } from './scores';
 
 interface Step {
   key: string;
@@ -17,7 +17,7 @@ export function headline(steps: Step[]): string {
   return winners.length === 1 ? `${winners[0]} venceu!` : `Empate entre ${joinNames(winners)}!`;
 }
 
-function podiumSteps({ scores, teamScores }: RabiscoView): Step[] {
+function podiumSteps({ scores, teamScores }: Scores): Step[] {
   if (!teamScores) return rank(scores).map(({ playerId, name, score, position }) => ({ key: playerId, name, score, position }));
   const best = Math.max(teamScores.A, teamScores.B);
   return TEAMS.map((team) => ({ key: team, name: `Equipe ${team}`, score: teamScores[team], position: teamScores[team] === best ? 1 : 2, team })).sort(
@@ -25,7 +25,7 @@ function podiumSteps({ scores, teamScores }: RabiscoView): Step[] {
   );
 }
 
-export function Podium({ view, playerId }: { view: RabiscoView; playerId: string }) {
+export function Podium({ view, playerId }: { view: Scores; playerId: string }) {
   const steps = podiumSteps(view);
   if (steps.length === 0) return <h1>Fim de jogo</h1>;
   const [first, second, third] = steps.slice(0, PODIUM_SIZE);

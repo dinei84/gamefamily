@@ -1,4 +1,4 @@
-import type { PlayerSession, RabiscoAction, RabiscoStream, RabiscoView, Result, RoomView } from '@gamefamily/shared';
+import type { PlayerSession, RabiscoAction, RabiscoStream, RabiscoView, Result, RoomView, StopAction } from '@gamefamily/shared';
 import { io, type Socket } from 'socket.io-client';
 import { buildApp, type AppOptions } from '../../src/app';
 import { seededRandom, testPersistence } from './fixtures';
@@ -72,7 +72,7 @@ export class TestClient {
     return this.session;
   }
 
-  act(action: RabiscoAction): void {
+  act(action: RabiscoAction | StopAction): void {
     this.socket.emit('game:action', action);
   }
 
@@ -105,16 +105,16 @@ export class TestClient {
 }
 
 /** Cria uma sala e coloca os jogadores nela, na ordem; o primeiro é o anfitrião. */
-export async function openRoom(server: LiveServer, names: string[], settings: unknown = {}): Promise<TestClient[]> {
+export async function openRoom(server: LiveServer, names: string[], settings: unknown = {}, gameId = 'rabisco'): Promise<TestClient[]> {
   const host = await server.connect();
-  const { code } = await host.enter('room:create', { name: names[0], gameId: 'rabisco' });
+  const { code } = await host.enter('room:create', { name: names[0], gameId });
   const guests: TestClient[] = [];
   for (const name of names.slice(1)) {
     const guest = await server.connect();
     await guest.enter('room:join', { code: code.toLowerCase(), name });
     guests.push(guest);
   }
-  await host.request('room:configure', { gameId: 'rabisco', settings });
+  await host.request('room:configure', { gameId, settings });
   return [host, ...guests];
 }
 

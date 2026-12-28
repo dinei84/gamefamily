@@ -1,0 +1,88 @@
+import { STOP_CATEGORIES, type StopAction, type StopReviewAnswer, type StopView } from '@gamefamily/shared';
+
+interface ReviewProps {
+  view: StopView;
+  review: NonNullable<StopView['review']>;
+  playerId: string;
+  online: boolean;
+  send(action: StopAction): boolean;
+  /** Só o anfitrião passa adiante. */
+  onNext: (() => void) | null;
+}
+
+export function Review({ view, review, playerId, online, send, onNext }: ReviewProps) {
+  const { categories } = view.settings;
+  const vote = (authorId: string, accept: boolean) =>
+    send({ type: 'vote', round: view.round, category: review.category, playerId: authorId, accept });
+
+  return (
+    <div className="stop__body stop__review">
+      <h1>
+        {STOP_CATEGORIES[categories[review.category]!]}{' '}
+        <small>
+          {review.category + 1} de {categories.length}
+        </small>
+      </h1>
+      <ul className="answers" aria-label="Respostas">
+        {review.answers.map((answer) => (
+          <li key={answer.playerId} className={`answer answer--${answer.status}`}>
+            <div className="answer__main">
+              <span className="answer__author">{answer.playerId === playerId ? 'Você' : answer.name}</span>
+              <span className="answer__text">{answer.text || '—'}</span>
+              {NOTES[answer.status] && <small>{NOTES[answer.status]}</small>}
+            </div>
+            <strong className="answer__points">{answer.points > 0 ? `+${answer.points}` : '0'}</strong>
+            <Contest answer={answer} mine={answer.playerId === playerId} online={online} onVote={(accept) => vote(answer.playerId, accept)} />
+          </li>
+        ))}
+      </ul>
+      {onNext && (
+        <button type="button" className="button stop__next" disabled={!online || review.voting} onClick={onNext}>
+          {review.voting ? 'Esperando os votos' : 'Continuar'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+const NOTES: Record<StopReviewAnswer['status'], string> = {
+  valid: '',
+  annulled: 'anulada pela votação',
+  wrongLetter: 'letra errada',
+  empty: '',
+};
+
+function Contest({ answer, mine, online, onVote }: { answer: StopReviewAnswer; mine: boolean; online: boolean; onVote(accept: boolean): void }) {
+  const { contest, status } = answer;
+  const author = mine ? 'sua resposta' : `a resposta de ${answer.name}`;
+  if (!contest) {
+    if (mine || status !== 'valid') return null;
+    return (
+      <button type="button" className="button button--quiet button--small answer__contest" disabled={!online} aria-label={`Contestar ${author}`} onClick={() => onVote(false)}>
+        Contestar
+      </button>
+    );
+  }
+  return (
+    <div className="contest" role="group" aria-label={`Votação sobre ${author}`}>
+      <p role="status">
+        <strong>
+          {contest.against} de {contest.needed}
+        </strong>{' '}
+        {contest.needed === 1 ? 'voto' : 'votos'} para anular
+      </p>
+      {mine ? (
+        <p className="contest__mine">Sua palavra está em votação</p>
+      ) : (
+        <div className="contest__votes">
+          <button type="button" className="vote vote--yes" aria-pressed={contest.myVote === true} disabled={!online} onClick={() => onVote(true)}>
+            Vale {contest.inFavor > 0 && <span>{contest.inFavor}</span>}
+          </button>
+          <button type="button" className="vote vote--no" aria-pressed={contest.myVote === false} disabled={!online} onClick={() => onVote(false)}>
+            Não vale {contest.against > 0 && <span>{contest.against}</span>}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

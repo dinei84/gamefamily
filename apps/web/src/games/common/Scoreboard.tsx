@@ -1,7 +1,8 @@
-import { TEAMS, type RabiscoView } from '@gamefamily/shared';
-import { rank, type Ranked } from './labels';
+import { TEAMS } from '@gamefamily/shared';
+import { rank, type Ranked, type Scores } from './scores';
+import './common.css';
 
-export function Scoreboard({ view, playerId }: { view: Pick<RabiscoView, 'scores' | 'teamScores'>; playerId: string }) {
+export function Scoreboard({ view, playerId }: { view: Scores; playerId: string }) {
   const ranked = rank(view.scores);
   if (!view.teamScores) return <ScoreList entries={ranked} playerId={playerId} />;
   const { teamScores } = view;

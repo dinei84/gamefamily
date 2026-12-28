@@ -29,6 +29,16 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - Palpite que contém a palavra ("os gatos" para "gato") também é "quase", para não entregar a resposta.
 - Desenhista ausente por 10 s perde a vez. Palavras não se repetem na partida enquanto houver inéditas.
 
+## Regras do Stop
+
+- Rodada: **letra** (4 s) → **escrita** (60, 90 ou 120 s) → **parada** (até 5 s, só se alguém pedir STOP) → **conferência** (20 s por categoria) → **placar** (20 s; na última rodada vai direto ao pódio).
+- STOP exige todas as categorias com a letra certa. Letras não se repetem na partida.
+- Cada tecla envia `fill`; o servidor só reenvia a visão quando muda o número de categorias preenchidas. Respostas alheias só saem do servidor na conferência da sua categoria.
+- Votação: votam os conectados, menos o autor. Anula com `piso(votantes ÷ 2) + 1` votos contra; empate e abstenção mantêm a palavra. A primeira contestação de cada palavra garante pelo menos 15 s de prazo.
+- O anfitrião encurta a conferência e o placar com `next`, mas não enquanto houver votação que ainda possa mudar.
+- Pontos: 15 (única válida na categoria), 10 (diferente), 5 (repetida, ignorando acentos, caixa e pontuação). Resposta anulada não conta como repetida.
+- Quem entra durante a escrita já joga; depois dela, espera a próxima letra.
+
 ## Salas e reconexão
 
 - Queda de conexão não tira ninguém na hora: o aparelho retoma o lugar com um token secreto. Fora de partida, a ausência por 5 min remove o jogador.
@@ -46,7 +56,7 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 
 1. Contrato em `packages/shared/src/games/<id>.ts`.
 2. Regras em `apps/server/src/games/<id>/` e registro em `apps/server/src/games/index.ts`.
-3. Telas em `apps/web/src/games/<id>/` e registro em `apps/web/src/games/registry.tsx`.
+3. Telas em `apps/web/src/games/<id>/` e registro em `apps/web/src/games/registry.tsx`. Cronômetro, placar, pódio e opções prontos em `games/common/`.
 
 ## Trocar o banco
 

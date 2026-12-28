@@ -401,6 +401,181 @@ exports[`esquemas de entrada não mudaram 1`] = `
     ],
     "type": "object",
   },
+  "stopActionSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "properties": {
+          "category": {
+            "maximum": 7,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "round": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "text": {
+            "maxLength": 30,
+            "type": "string",
+          },
+          "type": {
+            "const": "fill",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "round",
+          "category",
+          "text",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "round": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "stop",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "round",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "accept": {
+            "type": "boolean",
+          },
+          "category": {
+            "maximum": 7,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "playerId": {
+            "maxLength": 100,
+            "type": "string",
+          },
+          "round": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "vote",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "round",
+          "category",
+          "playerId",
+          "accept",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "stepId": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "next",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "stepId",
+        ],
+        "type": "object",
+      },
+    ],
+  },
+  "stopSettingsSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "categories": {
+        "default": [
+          "name",
+          "animal",
+          "food",
+          "object",
+          "place",
+          "job",
+        ],
+        "items": {
+          "enum": [
+            "name",
+            "animal",
+            "food",
+            "object",
+            "place",
+            "job",
+            "fruit",
+            "color",
+            "brand",
+            "movie",
+            "artist",
+            "body",
+            "sport",
+            "motherInLaw",
+          ],
+          "type": "string",
+        },
+        "maxItems": 8,
+        "minItems": 4,
+        "type": "array",
+      },
+      "rounds": {
+        "anyOf": [
+          {
+            "const": 3,
+            "type": "number",
+          },
+          {
+            "const": 5,
+            "type": "number",
+          },
+          {
+            "const": 8,
+            "type": "number",
+          },
+        ],
+        "default": 5,
+      },
+      "writeSeconds": {
+        "anyOf": [
+          {
+            "const": 60,
+            "type": "number",
+          },
+          {
+            "const": 90,
+            "type": "number",
+          },
+          {
+            "const": 120,
+            "type": "number",
+          },
+        ],
+        "default": 90,
+      },
+    },
+    "type": "object",
+  },
 }
 `;
 

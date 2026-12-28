@@ -1,7 +1,10 @@
 import { BASE_POINTS, CHOOSE_SECONDS, REVEAL_SECONDS, type RabiscoAction, type RabiscoStream, type RabiscoView } from '@gamefamily/shared';
 import { useEffect, useState } from 'react';
 import { TrophyIcon } from '../../platform/icons';
-import { ConfirmButton, Sheet } from '../../platform/ui';
+import { Finished } from '../common/Finished';
+import { Scoreboard } from '../common/Scoreboard';
+import { ScoreSheet } from '../common/ScoreSheet';
+import { Timer } from '../common/Timer';
 import type { GameScreenProps } from '../types';
 import { Celebration } from './Celebration';
 import { Board } from './drawing/Board';
@@ -9,17 +12,14 @@ import { DrawingController } from './drawing/controller';
 import type { Tool } from './drawing/useDrawInput';
 import { Feed, Feedback, GuessForm } from './Guessing';
 import { LiveScores } from './LiveScores';
-import { Podium } from './Podium';
 import { DifficultyTag, Prompt } from './Prompt';
-import { Scoreboard } from './Scoreboard';
-import { Timer } from './Timer';
 import { Toolbar } from './Toolbar';
 import './rabisco.css';
 
 const INITIAL_TOOL: Tool = { color: 0, width: 1 };
 
 export default function RabiscoScreen(props: GameScreenProps) {
-  const { room, playerId, online, now, onStream, onRestart, onBackToLobby, onLeave } = props;
+  const { room, playerId, online, now, onStream } = props;
   const view = props.view as RabiscoView;
   const send = props.send as (action: RabiscoAction) => boolean;
   const isHost = room.players.some((player) => player.id === playerId && player.isHost);
@@ -41,28 +41,7 @@ export default function RabiscoScreen(props: GameScreenProps) {
   }, [view.phase]);
 
   if (view.phase === 'finished') {
-    return (
-      <main className="finished">
-        <Podium view={view} playerId={playerId} />
-        <div className="finished__actions">
-          {isHost ? (
-            <>
-              <button className="button" onClick={onRestart}>
-                Jogar de novo
-              </button>
-              <button className="button button--quiet" onClick={onBackToLobby}>
-                Voltar para a sala
-              </button>
-            </>
-          ) : (
-            <p role="status">O anfitrião decide se tem outra partida.</p>
-          )}
-          <ConfirmButton className="button button--quiet" question="Sair mesmo?" onConfirm={onLeave}>
-            Sair
-          </ConfirmButton>
-        </div>
-      </main>
-    );
+    return <Finished {...props} scores={view} isHost={isHost} />;
   }
 
   return (
@@ -77,19 +56,7 @@ export default function RabiscoScreen(props: GameScreenProps) {
         )}
       </div>
       <Celebration view={view} playerId={playerId} />
-      <Sheet open={scoresOpen} title="Placar" onClose={() => setScoresOpen(false)}>
-        <Scoreboard view={view} playerId={playerId} />
-        <div className="dialog__actions">
-          {isHost && (
-            <ConfirmButton className="button button--quiet" question="Encerrar para todos?" onConfirm={onBackToLobby}>
-              Encerrar partida
-            </ConfirmButton>
-          )}
-          <ConfirmButton className="button button--quiet" question="Sair mesmo?" onConfirm={onLeave}>
-            Sair da sala
-          </ConfirmButton>
-        </div>
-      </Sheet>
+      <ScoreSheet {...props} scores={view} isHost={isHost} open={scoresOpen} onClose={() => setScoresOpen(false)} />
     </main>
   );
 }

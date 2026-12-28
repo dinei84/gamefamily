@@ -7,6 +7,9 @@ import {
   MAX_POINTS_PER_OP,
   rabiscoActionSchema,
   rabiscoSettingsSchema,
+  startsWithLetter,
+  stopActionSchema,
+  stopSettingsSchema,
   ROOM_CODE_ALPHABET,
 } from '../src';
 
@@ -60,5 +63,28 @@ describe('Rabisco', () => {
     expect(accepts(rabiscoActionSchema, { type: 'guess', turnId: 1, text: '   ' })).toBe(false);
     expect(accepts(rabiscoActionSchema, { type: 'guess', turnId: 1, text: 'x'.repeat(61) })).toBe(false);
     expect(accepts(rabiscoActionSchema, { type: 'choose', index: 3 })).toBe(false);
+  });
+});
+
+describe('Stop', () => {
+  it('configuração: padrões válidos, de 4 a 8 categorias, sem repetir', () => {
+    const { categories } = stopSettingsSchema.parse({});
+    expect(categories).toHaveLength(6);
+    for (const bad of [categories.slice(0, 3), [...categories, 'fruit', 'color', 'brand'], [...categories.slice(0, 5), 'name'], ['x', 'y', 'z', 'w']]) {
+      expect(accepts(stopSettingsSchema, { categories: bad })).toBe(false);
+    }
+    expect(accepts(stopSettingsSchema, { rounds: 4 })).toBe(false);
+  });
+
+  it('resposta tem limite, mas pode ser apagada', () => {
+    const fill = (text: string) => ({ type: 'fill', round: 1, category: 0, text });
+    expect(accepts(stopActionSchema, fill(''))).toBe(true);
+    expect(accepts(stopActionSchema, fill('x'.repeat(31)))).toBe(false);
+  });
+
+  it('letra inicial ignora acento, caixa e pontuação', () => {
+    for (const [text, letter] of [['Água', 'A'], ['çaçarola', 'C'], ['  "bola"', 'B']] as const) expect(startsWithLetter(text, letter)).toBe(true);
+    expect(startsWithLetter('', 'A')).toBe(false);
+    expect(startsWithLetter('o abacate', 'A')).toBe(false);
   });
 });

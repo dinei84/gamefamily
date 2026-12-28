@@ -274,6 +274,21 @@
   gap: 6px;
 }
 
+/* Muitas opções: quebra em linhas. */
+.choice--many .choice__options {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+
+.choice--many span {
+  padding: 2px 8px;
+  text-align: center;
+}
+
+.choice :disabled + span {
+  opacity: 0.5;
+}
+
 .choice label {
   position: relative;
   cursor: pointer;

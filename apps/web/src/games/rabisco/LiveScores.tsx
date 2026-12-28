@@ -1,5 +1,5 @@
 import type { RabiscoView } from '@gamefamily/shared';
-import { rank } from './labels';
+import { rank } from '../common/scores';
 
 /** Placar de uma linha, sempre à vista no celular. */
 export function LiveScores({ view, playerId }: { view: RabiscoView; playerId: string }) {

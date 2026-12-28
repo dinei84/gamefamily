@@ -1,6 +1,6 @@
 # GameFamily
 
-Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. O primeiro é o **Rabisco**: um desenha, os outros adivinham.
+Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem dois: o **Rabisco**, em que um desenha e os outros adivinham, e o **Stop**, a adedonha de sempre sem papel nem caneta.
 
 ## Começar
 
@@ -52,6 +52,25 @@ O anfitrião escolhe o modo no começo:
 
 - **Individual** (2 ou mais pessoas): em cada rodada, todos desenham uma vez. Quem desenha também pontua, até metade do valor da palavra, conforme quantos acertarem.
 - **Equipes** (2 ou mais em cada): as equipes se alternam, e só a equipe de quem desenha dá palpites. O primeiro acerto encerra a vez e pontua para a equipe.
+
+## Como se joga o Stop
+
+- Em cada rodada o jogo sorteia uma letra (K, W, X, Y e Z ficam de fora), e todos preenchem as categorias ao mesmo tempo.
+- Com tudo preenchido, o botão **STOP!** libera. Quem tocar primeiro para a rodada; os outros têm mais 5 segundos para terminar a palavra.
+- Na conferência aparece uma categoria por vez, com as respostas de todos. Qualquer um pode **contestar** a palavra de outra pessoa, e aí todos votam, menos quem escreveu.
+- A palavra é anulada se **mais da metade** de quem pode votar disser que não vale. Empate ou voto que faltou favorecem a palavra. Quem está sem conexão não entra na conta.
+
+| Pessoas na partida | Podem votar | Votos para anular |
+|---|---|---|
+| 2 | 1 | 1 |
+| 3 | 2 | 2 |
+| 4 | 3 | 2 |
+| 5 | 4 | 3 |
+| 6 | 5 | 3 |
+
+- Pontos: 15 se só você respondeu, 10 se a resposta é diferente das outras, 5 se é repetida e 0 se está vazia, anulada ou com a letra errada.
+
+O anfitrião escolhe as rodadas (3, 5 ou 8), o tempo (60, 90 ou 120 segundos) e de 4 a 8 categorias.
 
 ## Para desenvolvedores
 

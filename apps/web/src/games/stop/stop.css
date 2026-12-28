@@ -1,0 +1,323 @@
+/* Ocupa a área visível: com o teclado aberto, os campos rolam e o botão continua à mão. */
+.stop {
+  --card-stop: #ffc9a8;
+  position: fixed;
+  top: var(--visible-top, 0);
+  right: 0;
+  left: 0;
+  display: flex;
+  height: var(--visible-height, 100dvh);
+  flex-direction: column;
+  gap: 6px;
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: var(--card-stop);
+  container-type: size;
+}
+
+html:has(.stop) {
+  background: #ffc9a8;
+}
+
+.stop > * {
+  width: min(100%, 640px);
+  flex: none;
+  margin-inline: auto;
+}
+
+.stop__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.stop__letter {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--wobble);
+  color: #fff;
+  background: var(--wax) var(--red);
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  line-height: 1;
+  place-items: center;
+}
+
+.stop__waiting {
+  margin-block: auto;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+/* ---------- Sorteio ---------- */
+.stop__draw {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.stop__big-letter {
+  display: grid;
+  width: min(60vw, 40vh, 260px);
+  aspect-ratio: 1;
+  border-radius: var(--wobble);
+  color: var(--red);
+  background: #fff;
+  font-family: var(--font-hand);
+  font-size: min(40vw, 27vh, 175px);
+  font-weight: 700;
+  line-height: 1;
+  place-items: center;
+}
+
+.stop__big-letter--landed {
+  color: #fff;
+  background: var(--wax) var(--red);
+  animation: stop-land 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+@keyframes stop-land {
+  from {
+    transform: scale(0.6) rotate(-10deg);
+  }
+}
+
+/* ---------- Escrita ---------- */
+.stop__fields {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.stop__field {
+  display: grid;
+  align-items: center;
+  align-self: start;
+  padding: 4px 12px 6px;
+  border-left: 8px solid var(--blue);
+  border-radius: 3px 8px 4px 3px;
+  background: #fff;
+}
+
+.stop__field > span {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.stop__field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-size: 1.15rem;
+}
+
+.stop__field input:focus-visible {
+  border-color: var(--blue);
+  outline: 0;
+}
+
+.stop__field input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+
+.stop__field--wrong {
+  border-left-color: var(--red);
+}
+
+.stop__field--wrong small {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.stop__button {
+  min-height: 56px;
+  font-size: 1.4rem;
+}
+
+.stop__called {
+  padding: 14px;
+  border-radius: var(--wobble);
+  color: #fff;
+  background: var(--wax) var(--red);
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* O grito passa e some, sem tampar os últimos segundos de escrita. */
+.stop > .stop__shout {
+  position: absolute;
+  z-index: 5;
+  width: auto;
+  margin: 0;
+  color: var(--red);
+  font-family: var(--font-hand);
+  font-size: min(30vw, 200px);
+  font-weight: 700;
+  inset: 30% 0 auto;
+  line-height: 1;
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 0 12px #fff, 0 0 4px #fff;
+  animation: stop-shout 1.2s ease-out forwards;
+}
+
+@keyframes stop-shout {
+  from {
+    transform: scale(0.2) rotate(-12deg);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(1.1) rotate(-6deg);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.2) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop > .stop__shout {
+    display: none;
+  }
+}
+
+/* ---------- Conferência ---------- */
+.answers {
+  display: grid;
+  gap: 8px;
+}
+
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border-left: 8px solid var(--green);
+  border-radius: 3px 8px 4px 3px;
+  background: #fff;
+}
+
+.answer:not(.answer--valid) {
+  border-left-color: var(--line);
+}
+
+.answer.answer--annulled:not(.answer--valid) {
+  border-left-color: var(--red);
+}
+
+.answer__main {
+  display: grid;
+  min-width: 0;
+}
+
+.answer__author {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.answer__text {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.answer:is(.answer--annulled, .answer--wrongLetter) .answer__text {
+  text-decoration: line-through;
+}
+
+.answer__points {
+  color: var(--green);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.answer:not(.answer--valid) .answer__points {
+  color: var(--ink-soft);
+}
+
+.contest {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.contest__mine {
+  font-weight: 700;
+}
+
+.contest__votes {
+  display: flex;
+  gap: 8px;
+}
+
+.vote {
+  --vote: var(--green);
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 2px solid var(--vote);
+  border-radius: var(--wobble);
+  color: var(--vote);
+  background: #fff;
+  font-weight: 700;
+}
+
+.vote--no {
+  --vote: var(--red);
+}
+
+.vote[aria-pressed='true'] {
+  color: #fff;
+  background: var(--vote);
+}
+
+.stop__next {
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  margin-top: auto;
+}
+
+.stop__score .scores {
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.stop__score h1 {
+  text-align: center;
+}
+
+/* ---------- Teclado aberto ---------- */
+@container (max-height: 440px) {
+  .stop--writing .live {
+    display: none;
+  }
+}

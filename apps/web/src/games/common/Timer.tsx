@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import './common.css';
 
 const TICK_MS = 200;
 /** Só o último quarto da fase, e nunca mais que isto, é "correria". */

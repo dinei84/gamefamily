@@ -1,6 +1,6 @@
 import type { RabiscoView } from '@gamefamily/shared';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { joinNames } from './labels';
+import { joinNames } from '../common/scores';
 
 const SHOWN_MS = 3000;
 const PIECES = ['🎉', '🎊', '⭐', '🎈', '✨', '🥳'];
