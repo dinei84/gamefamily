@@ -1,5 +1,5 @@
 import { TEAMS } from '@gamefamily/shared';
-import { rank, type Ranked, type Scores } from './scores';
+import { rank, signed, type Ranked, type Scores } from './scores';
 import './common.css';
 
 export function Scoreboard({ view, playerId }: { view: Scores; playerId: string }) {
@@ -31,7 +31,7 @@ function ScoreList({ entries, playerId, ordered = true }: { entries: Ranked[]; p
             {entry.playerId === playerId && <small> você</small>}
             {!entry.connected && <small> sem conexão</small>}
           </span>
-          {entry.turnPoints > 0 && <span className="score__gain">+{entry.turnPoints}</span>}
+          {entry.turnPoints !== 0 && <span className={`score__gain ${entry.turnPoints < 0 ? 'score__gain--loss' : ''}`}>{signed(entry.turnPoints)}</span>}
           <span className="score__total">{entry.score}</span>
         </li>
       ))}

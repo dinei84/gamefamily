@@ -10,6 +10,7 @@ export interface Word {
   id: string;
   text: string;
   difficulty: Difficulty;
+  /** Tema: um dos THEMES do Rabisco. */
   category: string;
 }
 

@@ -23,6 +23,9 @@ export interface Turn {
   drawing: Drawing;
   guessed: Set<string>;
   points: Map<string, number>;
+  /** Primeiro traço ainda não feito: quando a demora passa a custar pontos. */
+  startBy: number | null;
+  latePenalty: number;
   lastGuess: Map<string, { id: number; result: GuessResult }>;
   feed: RabiscoFeedItem[];
 }

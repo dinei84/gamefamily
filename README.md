@@ -46,7 +46,11 @@ Verifique nesta ordem:
 - Quem desenha recebe 3 palavras (fácil, média e difícil) e tem 30 segundos para marcar uma e tocar em **PRONTO!**. Se o tempo acabar, vale a palavra marcada; sem nenhuma marcada, o jogo sorteia.
 - O desenho aparece ao vivo em todos os celulares, e os palpites são digitados. O tempo é de 60, 90 ou 120 segundos, conforme o anfitrião definir.
 - A palavra vale 100, 200 ou 300 pontos, conforme a dificuldade. Quanto antes o acerto, mais pontos: no fim do tempo, vale metade.
-- Acentos, maiúsculas e hífens não importam. Se faltar pouco, o jogo avisa "quase" só para quem palpitou.
+- O anfitrião escolhe o tema das palavras (Animais, Comidas, Filmes e histórias...) ou deixa **Sortido**. Em todos há palavras fáceis, médias e difíceis.
+- Quem desenha tem 10 segundos para começar. Depois disso perde 10 pontos, e mais 10 a cada 5 segundos parado, até 50. O total pode ficar negativo.
+- Acentos, maiúsculas e hífens não importam. Se faltar pouco, o jogo avisa "quase" só para quem palpitou, e os outros não veem esse palpite.
+- A palavra só aparece quando a vez acaba, até para quem já acertou: assim ninguém espia o celular do vizinho.
+- O **?** no topo da tela mostra as regras durante o jogo.
 - A cada acerto, a tela comemora com o nome de quem acertou, e o placar ao vivo se atualiza na hora.
 - Entre uma vez e outra há 20 segundos de intervalo. O anfitrião pode tocar em **Continuar agora** para não esperar.
 

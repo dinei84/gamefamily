@@ -38,7 +38,9 @@ test('três celulares: criar, entrar, desenhar, adivinhar e passar a vez', async
 
   await guess(bia, word.toUpperCase());
   await expect(bia.getByText(/Você acertou! \+\d+\. Agora/)).toBeVisible();
-  await expect(bia.locator('.prompt__word')).toContainText(word);
+  // Nem a tela de quem acertou mostra a palavra: dá para espiar o celular do vizinho.
+  await expect(bia.locator('.mask')).toBeVisible();
+  await expect(bia.locator('body')).not.toContainText(word);
   for (const page of [ana, caio]) await expect(page.locator('.celebration')).toContainText('Bia acertou!');
   await expect(ana.getByLabel('Placar ao vivo').getByRole('listitem').first()).toContainText('Bia');
   // Chegou depois do "quase": se ele fosse público, já estaria aqui.
@@ -72,10 +74,13 @@ test('partida mínima chega ao pódio e recomeça', async ({ phone }) => {
   const code = await createRoom(ana, 'Ana');
   await joinRoom(bia, 'Bia', code);
   await setting(ana, 'Rodadas', '1');
+  await setting(ana, 'Tema das palavras', 'Animais');
   await expect(bia.locator('.settings-summary')).toContainText('Rodadas1');
   await start(ana);
 
   const word = await chooseWord(ana);
+  await expect(bia.locator('.drawer-notice')).toContainText('Ana está desenhando!');
+  await expect(bia.locator('.prompt')).toContainText('Animais');
   await guess(bia, word);
   await ana.getByRole('button', { name: 'Continuar agora' }).click();
   await guess(ana, await chooseWord(bia));

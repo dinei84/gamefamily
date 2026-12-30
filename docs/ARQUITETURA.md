@@ -24,9 +24,11 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - **Individual** (mín. 2): em cada rodada todos desenham uma vez. O turno acaba quando todos os adivinhadores conectados acertam. O desenhista ganha `arred(base × 0,5 × acertos ÷ adivinhadores)` ao fim do turno.
 - **Equipes** (mín. 2 em cada): as equipes alternam; só a de quem desenha dá palpites, a outra assiste. O primeiro acerto encerra o turno e os pontos vão para a equipe (e aparecem no jogador que acertou). Cada rodada tem `2 × tamanho da maior equipe` turnos; a equipe menor repete desenhistas.
 - Em equipes, se uma equipe ficar com menos de 2 jogadores por saída definitiva (queda de conexão não conta), a partida termina com o placar atual: não haveria quem adivinhasse.
-- Comparação ignora acentos, caixa, hífens, pontuação e espaços repetidos. Distância de edição 1 (palavras com 4+ letras) devolve "quase" só para quem palpitou, e esse palpite não aparece para os outros.
+- Comparação ignora acentos, caixa, hífens, pontuação e espaços repetidos. Todo palpite que entregaria a palavra devolve "quase" só para quem palpitou e não aparece para os outros: erros de digitação (1 a cada 4 letras, até 3), letras invertidas, plural, diminutivo e parte de uma expressão.
+- A palavra só vai ao desenhista até a revelação; nem quem acertou a recebe.
+- `theme` filtra as palavras por `Word.category`. Todo tema em `THEMES` precisa das três dificuldades.
+- O desenhista tem `LATE_START_SECONDS` para o primeiro traço (`startBy`); depois, `latePenalty` tira pontos dele e, em equipes, da equipe. O tempo sem conexão não conta.
 - Quem entra no meio já pode adivinhar e desenha a partir da próxima rodada.
-- Palpite que contém a palavra ("os gatos" para "gato") também é "quase", para não entregar a resposta.
 - Desenhista ausente por 10 s perde a vez. Palavras não se repetem na partida enquanto houver inéditas.
 
 ## Regras do Stop

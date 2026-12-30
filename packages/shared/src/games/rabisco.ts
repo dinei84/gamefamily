@@ -7,8 +7,27 @@ export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 export const BASE_POINTS: Record<Difficulty, number> = { easy: 100, medium: 200, hard: 300 };
 
+/** Temas do banco de palavras. Cada um tem palavras das três dificuldades. */
+export const THEMES = [
+  'Animais',
+  'Comidas',
+  'Objetos',
+  'Corpo e roupas',
+  'Natureza e ciência',
+  'Lugares e transportes',
+  'Profissões',
+  'Filmes e histórias',
+  'Esportes e brincadeiras',
+  'Festas e música',
+  'Ações e expressões',
+] as const;
+export type Theme = (typeof THEMES)[number];
+/** Mistura todos os temas. */
+export const ANY_THEME = 'Sortido';
+
 export const rabiscoSettingsSchema = z.object({
   mode: z.enum(['solo', 'teams']).default('solo'),
+  theme: z.enum([ANY_THEME, ...THEMES]).default(ANY_THEME),
   rounds: z.number().int().min(1).max(5).default(2),
   drawSeconds: z.union([z.literal(60), z.literal(90), z.literal(120)]).default(90),
 });
@@ -71,6 +90,20 @@ export const REVEAL_SECONDS = 20;
 /** Desenhista desconectado por mais que isso perde a vez. */
 export const DRAWER_GRACE_SECONDS = 10;
 
+// ---------- Demora para desenhar ----------
+/** Tempo livre para pensar antes do primeiro traço. */
+export const LATE_START_SECONDS = 10;
+/** Depois dele, perde LATE_STEP_POINTS na hora e de novo a cada LATE_STEP_SECONDS, até LATE_MAX_POINTS. */
+export const LATE_STEP_SECONDS = 5;
+export const LATE_STEP_POINTS = 10;
+export const LATE_MAX_POINTS = 50;
+
+/** Pontos perdidos por começar `lateMs` depois do tempo livre (negativo = a tempo). */
+export function latePenalty(lateMs: number): number {
+  if (lateMs < 0) return 0;
+  return Math.min(LATE_MAX_POINTS, LATE_STEP_POINTS * (1 + Math.floor(lateMs / (LATE_STEP_SECONDS * 1000))));
+}
+
 // ---------- Visão ----------
 export interface WordOption { text: string; difficulty: Difficulty; category: string }
 
@@ -105,12 +138,16 @@ export interface RabiscoView {
   serverNow: number;
   /** Só para o desenhista, em choosing. */
   options: WordOption[] | null;
-  /** Só para desenhista, quem já acertou, ou todos em reveal. */
+  /** Só para o desenhista, ou todos em reveal. Quem acertou não a recebe: dá para espiar a tela do vizinho. */
   word: WordOption | null;
   /** Para os demais: '_' por letra, preservando espaços e hífens. Ex.: "____ __ ____" */
   mask: string | null;
   difficulty: Difficulty | null;
   category: string | null;
+  /** Em drawing, sem nenhum traço ainda: a partir deste instante a demora custa pontos ao desenhista. */
+  startBy: number | null;
+  /** Pontos que o desenhista perdeu neste turno por demorar a começar. */
+  latePenalty: number;
   /** Últimos 50 itens; nunca contém a palavra certa durante o turno. */
   feed: RabiscoFeedItem[];
   /** Feedback privado do ÚLTIMO palpite deste jogador no turno. */

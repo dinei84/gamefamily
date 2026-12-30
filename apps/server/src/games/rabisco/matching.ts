@@ -1,20 +1,24 @@
 import { foldText } from '../../core/text';
 
+/** Só `wrong` é publicado aos demais; na dúvida é `close`, que fica entre o jogo e quem palpitou. */
 export type GuessResult = 'correct' | 'close' | 'wrong';
 
 const MIN_LETTERS_FOR_CLOSE = 4;
+const CONNECTIVES = new Set(['com', 'das', 'dos', 'nas', 'nos', 'uma', 'pelo', 'pela', 'pelos', 'pelas']);
 
 export function compareGuess(guess: string, word: string): GuessResult {
-  const target = tokensOf(word).join('');
+  const targets = tokensOf(word);
+  const target = targets.join('');
   const tokens = tokensOf(guess);
   const typed = tokens.join('');
   if (typed === target) return 'correct';
-  if (target.length >= MIN_LETTERS_FOR_CLOSE && isOneEditAway(typed, target)) return 'close';
-  // "gato preto" para "gato": publicar entregaria a palavra aos demais.
-  if (containsPhrase(tokens, target)) return 'close';
-  // "os gatos" ou "meugato" também entregariam.
+  // "meugato" para "gato".
   if (target.length >= MIN_LETTERS_FOR_CLOSE && typed.includes(target)) return 'close';
-  return 'wrong';
+  // "um elefnate" para "elefante": o erro pode estar em qualquer trecho.
+  if (phrasesOf(tokens).some((phrase) => givesAway(phrase, target))) return 'close';
+  // "escova dente" ou só "escova" para "escova de dentes".
+  const parts = targets.length > 1 ? targets.filter((part) => part.length > 2 && !CONNECTIVES.has(part)) : [];
+  return parts.some((part) => tokens.some((token) => givesAway(token, part))) ? 'close' : 'wrong';
 }
 
 function tokensOf(text: string): string[] {
@@ -23,19 +27,46 @@ function tokensOf(text: string): string[] {
     .filter(Boolean);
 }
 
-function containsPhrase(tokens: string[], target: string): boolean {
-  return tokens.some((_, start) => {
-    let phrase = '';
-    for (let i = start; i < tokens.length && phrase.length < target.length; i++) phrase += tokens[i];
-    return phrase === target;
-  });
+/** Todas as sequências de palavras vizinhas, sem espaços. */
+function phrasesOf(tokens: string[]): string[] {
+  return tokens.flatMap((_, start) => tokens.slice(start).map((__, length) => tokens.slice(start, start + length + 1).join('')));
 }
 
-function isOneEditAway(a: string, b: string): boolean {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let start = 0;
-  while (start < a.length && a[start] === b[start]) start++;
-  let end = 0;
-  while (end < Math.min(a.length, b.length) - start && a.at(-1 - end) === b.at(-1 - end)) end++;
-  return Math.max(a.length, b.length) - start - end <= 1;
+/** Quem ler `typed` descobre `target`? */
+function givesAway(typed: string, target: string): boolean {
+  if (typed === target || singular(typed) === singular(target) || stem(typed) === stem(target)) return true;
+  // Palavra curta com uma letra a mais ("soll"); com uma trocada já é outra palavra ("sal").
+  if (target.length < MIN_LETTERS_FOR_CLOSE) return typed.length === target.length + 1 && typed.startsWith(target);
+  return isWithinEdits(typed, target, Math.min(3, Math.floor(target.length / 4)));
+}
+
+/** "leoes" -> "leao", "nuvens" -> "nuvem", "farois" -> "farol". */
+function singular(word: string): string {
+  return word
+    .replace(/(oes|aes|aos)$/, 'ao')
+    .replace(/ns$/, 'm')
+    .replace(/([aeou])is$/, '$1l')
+    .replace(/([rz])es$/, '$1')
+    .replace(/s$/, '');
+}
+
+/** "gatinho" e "gato" -> "gat". */
+const stem = (word: string) => singular(word).replace(/(z?inh)?[aeo]$/, '');
+
+/** Letras a mais, a menos, trocadas por outra ou invertidas com a vizinha. */
+function isWithinEdits(a: string, b: string, max: number): boolean {
+  if (Math.abs(a.length - b.length) > max) return false;
+  let beforePrevious: number[] = [];
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const replace = previous[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1);
+      row[j] = Math.min(replace, previous[j]! + 1, row[j - 1]! + 1);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j]!, beforePrevious[j - 2]! + 1);
+    }
+    beforePrevious = previous;
+    previous = row;
+  }
+  return previous[b.length]! <= max;
 }

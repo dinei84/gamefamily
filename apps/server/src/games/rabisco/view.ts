@@ -8,7 +8,7 @@ export function buildView(state: RabiscoState, playerId: string, now: number): R
   const { settings, turn, finished } = state;
   const role = roleOf(state, playerId);
   const word = finished ? null : turn.word;
-  const knowsWord = role === 'drawer' || turn.phase === 'reveal' || turn.guessed.has(playerId);
+  const knowsWord = role === 'drawer' || turn.phase === 'reveal';
 
   return {
     gameId: RABISCO_ID,
@@ -26,6 +26,8 @@ export function buildView(state: RabiscoState, playerId: string, now: number): R
     mask: word && !knowsWord ? maskOf(word.text) : null,
     difficulty: word?.difficulty ?? null,
     category: word?.category ?? null,
+    startBy: finished ? null : turn.startBy,
+    latePenalty: finished ? 0 : turn.latePenalty,
     feed: turn.feed.slice(-FEED_LIMIT),
     lastGuess: turn.lastGuess.get(playerId) ?? null,
     scores: state.players.map((player) => ({

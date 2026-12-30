@@ -32,7 +32,7 @@ describe('entrada em salas', () => {
 
 describe('Rabisco', () => {
   it('configuração tem padrões e recusa valores fora da lista', () => {
-    expect(rabiscoSettingsSchema.parse({})).toEqual({ mode: 'solo', rounds: 2, drawSeconds: 90 });
+    expect(rabiscoSettingsSchema.parse({})).toEqual({ mode: 'solo', theme: 'Sortido', rounds: 2, drawSeconds: 90 });
     for (const bad of [{ rounds: 0 }, { rounds: 6 }, { drawSeconds: 61 }, { mode: 'x' }]) {
       expect(accepts(rabiscoSettingsSchema, bad)).toBe(false);
     }

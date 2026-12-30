@@ -66,7 +66,7 @@ export const roomView = (patch: Partial<RoomView> = {}): RoomView => ({
   code: 'ABCD',
   status: 'lobby',
   gameId: 'rabisco',
-  settings: { mode: 'solo', rounds: 2, drawSeconds: 90 },
+  settings: { mode: 'solo', theme: 'Sortido', rounds: 2, drawSeconds: 90 },
   usesTeams: false,
   startBlockedReason: null,
   players: [
@@ -89,7 +89,7 @@ export const score = (patch: Partial<RabiscoScore> & { playerId: string }): Rabi
 export const gameView = (patch: Partial<RabiscoView> = {}): RabiscoView => ({
   gameId: 'rabisco',
   phase: 'drawing',
-  settings: { mode: 'solo', rounds: 2, drawSeconds: 90 },
+  settings: { mode: 'solo', theme: 'Sortido', rounds: 2, drawSeconds: 90 },
   turnId: 1,
   round: 1,
   totalRounds: 2,
@@ -101,7 +101,9 @@ export const gameView = (patch: Partial<RabiscoView> = {}): RabiscoView => ({
   word: null,
   mask: '____ __ ____',
   difficulty: 'medium',
-  category: 'Comida',
+  category: 'Comidas',
+  startBy: null,
+  latePenalty: 0,
   feed: [],
   lastGuess: null,
   scores: [score({ playerId: 'ana', name: 'Ana' }), score({ playerId: 'bia', name: 'Bia', team: 'B' })],

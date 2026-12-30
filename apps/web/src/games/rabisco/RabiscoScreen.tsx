@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Finished } from '../common/Finished';
 import { Scoreboard } from '../common/Scoreboard';
 import { ScoreSheet } from '../common/ScoreSheet';
+import { signed } from '../common/scores';
 import { Timer } from '../common/Timer';
 import { TopActions } from '../common/TopActions';
 import type { GameScreenProps } from '../types';
@@ -10,7 +11,9 @@ import { Celebration } from './Celebration';
 import { Board } from './drawing/Board';
 import { DrawingController } from './drawing/controller';
 import type { Tool } from './drawing/useDrawInput';
+import { DrawerNotice } from './DrawerNotice';
 import { Feed, Feedback, GuessForm } from './Guessing';
+import { HelpButton } from './HelpButton';
 import { LiveScores } from './LiveScores';
 import { DifficultyTag, Prompt } from './Prompt';
 import { Toolbar } from './Toolbar';
@@ -55,6 +58,7 @@ export default function RabiscoScreen(props: GameScreenProps) {
           <Reveal key={view.turnId} view={view} playerId={playerId} drawing={drawing} online={online} onNext={isHost ? () => send({ type: 'next', turnId: view.turnId }) : null} />
         )}
       </div>
+      {view.phase === 'drawing' && <DrawerNotice key={view.turnId} view={view} />}
       <Celebration view={view} playerId={playerId} />
       <ScoreSheet {...props} scores={view} isHost={isHost} open={scoresOpen} onClose={() => setScoresOpen(false)} />
     </main>
@@ -76,7 +80,7 @@ function TopBar({ view, now, inviteCode, onOpenScores }: { view: RabiscoView; no
         )}
       </p>
       {view.deadline !== null && <Timer key={view.phase + view.turnId} deadline={view.deadline} totalSeconds={totalSeconds} now={now} />}
-      <TopActions inviteCode={inviteCode} onOpenScores={onOpenScores} />
+      <TopActions help={<HelpButton settings={view.settings} />} inviteCode={inviteCode} onOpenScores={onOpenScores} />
     </header>
   );
 }
@@ -96,6 +100,9 @@ function Choosing({ view, playerId, online, send }: { view: RabiscoView; playerI
           {view.drawer?.name ?? 'Alguém'} está escolhendo a palavra
           {view.teamScores && view.drawer && <small> pela equipe {view.drawer.team}</small>}
         </h1>
+        <p className="choosing__theme">
+          Tema: <strong>{view.settings.theme}</strong>
+        </p>
         <Scoreboard view={view} playerId={playerId} />
       </div>
     );
@@ -138,13 +145,13 @@ interface DrawingProps extends Omit<GameScreenProps, 'view' | 'send'> {
   drawing: DrawingController;
 }
 
-function Drawing({ view, send, playerId, online, drawing }: DrawingProps) {
+function Drawing({ view, send, playerId, online, now, drawing }: DrawingProps) {
   const [tool, setTool] = useState(INITIAL_TOOL);
 
   if (view.role === 'drawer') {
     return (
       <>
-        <Prompt view={view} />
+        <Prompt view={view} now={now} />
         <Board controller={drawing} tool={tool} enabled={online} label="Sua folha de desenho" />
         <div className="side">
           <Feed items={view.feed} playerId={playerId} />
@@ -163,7 +170,7 @@ function Drawing({ view, send, playerId, online, drawing }: DrawingProps) {
   const canGuess = view.role === 'guesser' && !view.scores.some((score) => score.playerId === playerId && score.guessed);
   return (
     <>
-      <Prompt view={view} />
+      <Prompt view={view} now={now} />
       <Board controller={drawing} label={`Desenho de ${view.drawer?.name ?? 'outro jogador'}`} />
       <div className="side">
         <Feed items={view.feed} playerId={playerId} />
@@ -209,7 +216,9 @@ interface RevealProps {
 }
 
 function Reveal({ view, playerId, drawing, online, onNext }: RevealProps) {
-  const gains = view.scores.filter((score) => score.turnPoints > 0).sort((a, b) => b.turnPoints - a.turnPoints);
+  const gains = view.scores
+    .filter((score) => score.turnPoints !== 0 || (view.latePenalty > 0 && score.playerId === view.drawer?.id))
+   .sort((a, b) => b.turnPoints - a.turnPoints);
   const someoneGuessed = view.scores.some((score) => score.guessed);
   return (
     <>
@@ -219,20 +228,19 @@ function Reveal({ view, playerId, drawing, online, onNext }: RevealProps) {
       </div>
       <Board controller={drawing} label={`Desenho de ${view.drawer?.name ?? 'outro jogador'}`} />
       <div className="side">
-        {someoneGuessed ? (
+        {!someoneGuessed && <p className="gains__none">Ninguém acertou desta vez.</p>}
+        {gains.length > 0 && (
           <ul className="gains" aria-label="Pontos do turno">
             {gains.map((score) => (
               <li key={score.playerId}>
                 <span>
                   {score.playerId === playerId ? 'Você' : score.name}
-                  {score.playerId === view.drawer?.id && <small> desenhou</small>}
+                  {score.playerId === view.drawer?.id && <small> desenhou{view.latePenalty > 0 && ` (−${view.latePenalty} por demorar)`}</small>}
                 </span>
-                <strong>+{score.turnPoints}</strong>
+                <strong className={score.turnPoints < 0 ? 'gains__loss' : undefined}>{signed(score.turnPoints)}</strong>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="gains__none">Ninguém acertou desta vez.</p>
         )}
         {onNext && (
           <button type="button" className="button reveal__next" disabled={!online} onClick={onNext}>

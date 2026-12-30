@@ -1,4 +1,4 @@
-import { rabiscoSettingsSchema, type RabiscoSettings } from '@gamefamily/shared';
+import { ANY_THEME, rabiscoSettingsSchema, THEMES, type RabiscoSettings } from '@gamefamily/shared';
 import { Choice } from '../common/Choice';
 import type { SettingsFormProps } from '../types';
 
@@ -6,6 +6,7 @@ const MODES = [
   { value: 'solo', label: 'Individual' },
   { value: 'teams', label: 'Equipes' },
 ] as const;
+const THEME_OPTIONS = ([ANY_THEME, ...THEMES] as const).map((value) => ({ value, label: value }));
 const ROUNDS = [1, 2, 3, 4, 5].map((value) => ({ value, label: String(value) }));
 const TIMES = ([60, 90, 120] as const).map((value) => ({ value, label: `${value} s` }));
 
@@ -16,7 +17,7 @@ const MODE_HINT: Record<RabiscoSettings['mode'], string> = {
 
 export function RabiscoSettingsForm({ settings: raw, editable, onChange }: SettingsFormProps) {
   const settings = rabiscoSettingsSchema.catch(() => rabiscoSettingsSchema.parse({})).parse(raw);
-  const { mode, rounds, drawSeconds } = settings;
+  const { mode, theme, rounds, drawSeconds } = settings;
 
   if (!editable) {
     return (
@@ -25,6 +26,10 @@ export function RabiscoSettingsForm({ settings: raw, editable, onChange }: Setti
           <div>
             <dt>Modo</dt>
             <dd>{mode === 'solo' ? 'Individual' : 'Equipes'}</dd>
+          </div>
+          <div>
+            <dt>Tema</dt>
+            <dd>{theme}</dd>
           </div>
           <div>
             <dt>Rodadas</dt>
@@ -45,6 +50,7 @@ export function RabiscoSettingsForm({ settings: raw, editable, onChange }: Setti
     <div className="settings">
       <Choice legend="Modo" options={MODES} value={mode} onChange={(value) => update({ mode: value })} />
       <p className="hint">{MODE_HINT[mode]}</p>
+      <Choice legend="Tema das palavras" options={THEME_OPTIONS} value={theme} onChange={(value) => update({ theme: value })} />
       <Choice legend="Rodadas" options={ROUNDS} value={rounds} onChange={(value) => update({ rounds: value })} />
       <Choice legend="Tempo para desenhar" options={TIMES} value={drawSeconds} onChange={(value) => update({ drawSeconds: value })} />
     </div>

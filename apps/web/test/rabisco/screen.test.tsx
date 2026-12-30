@@ -69,12 +69,13 @@ test('placar aberto no fim da partida não reabre na seguinte', async () => {
 test('escolha: os demais sabem quem está escolhendo', () => {
   setup({ phase: 'choosing', mask: null });
   expect(screen.getByRole('heading', { name: 'Bia está escolhendo a palavra' })).toBeVisible();
+  expect(screen.getByText('Sortido')).toBeVisible();
 });
 
 test('adivinhador: máscara, categoria e palpite que mantém o foco', async () => {
   const { props } = setup({});
   expect(screen.getByRole('img', { name: 'Palavras com 4, 2 e 4 letras' })).toBeInTheDocument();
-  expect(screen.getByText('Comida')).toBeVisible();
+  expect(screen.getByText('Comidas')).toBeVisible();
   const field = screen.getByLabelText('Seu palpite');
   await userEvent.type(field, ' bolo ');
   await userEvent.click(screen.getByRole('button', { name: 'Enviar palpite' }));
@@ -96,9 +97,9 @@ test('feedback do palpite', () => {
   expect(screen.getByText(/Quase/)).toBeVisible();
 });
 
-test('quem acertou vê a palavra e não palpita mais, mesmo com papel de adivinhador', () => {
-  setup({ word, mask: null, scores: [score({ playerId: 'ana', guessed: true, turnPoints: 180 }), score({ playerId: 'bia' })] });
-  expect(screen.getByText('pão de queijo')).toBeVisible();
+test('quem acertou não palpita mais, e a tela não mostra a palavra aos vizinhos', () => {
+  setup({ scores: [score({ playerId: 'ana', guessed: true, turnPoints: 180 }), score({ playerId: 'bia' })] });
+  expect(screen.getByRole('img', { name: 'Palavras com 4, 2 e 4 letras' })).toBeInTheDocument();
   expect(screen.getByText('Você acertou! +180. Agora é só assistir.')).toBeVisible();
   expect(screen.queryByLabelText('Seu palpite')).toBeNull();
 });
@@ -209,7 +210,50 @@ test('revelação: só o anfitrião pode continuar antes do tempo', async () => 
 test('placar ao vivo: do líder para o último, durante o desenho', () => {
   setup({ scores: [score({ playerId: 'ana', name: 'Ana', score: 50 }), score({ playerId: 'bia', name: 'Bia', score: 90 })] });
   const live = screen.getByRole('list', { name: 'Placar ao vivo' });
-  expect(within(live).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1º Bia 90', '2º Ana 50']);
+  expect(within(live).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1º Bia✏️ 90', '2º Ana 50']);
+});
+
+test('anúncio de quem desenha: some sozinho, volta na vez seguinte e não aparece para o desenhista', () => {
+  vi.useFakeTimers();
+  try {
+    const { container, update, unmount } = setup({});
+    const card = () => container.querySelector('.drawer-notice__card')?.textContent;
+    expect(card()).toContain('Bia está desenhando!Tema: Comidas');
+    act(() => void vi.advanceTimersByTime(2500));
+    expect(card()).toBeUndefined();
+    update({ turnId: 2, drawer: { id: 'caio', name: 'Caio', team: 'A' } });
+    expect(card()).toContain('Caio está desenhando!');
+    unmount();
+    const { container: drawer } = setup({ role: 'drawer', word, mask: null });
+    expect(drawer.querySelector('.drawer-notice__card')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('desenhista vê o prazo para começar e o que está perdendo', () => {
+  const drawer = { role: 'drawer', word, mask: null } as const;
+  const { update } = setup({ ...drawer, startBy: 10_000 }, { now: () => 3500 });
+  expect(screen.getByText('Comece em 7 s')).toBeVisible();
+  update({ ...drawer, startBy: -2000 });
+  expect(screen.getByText('Demorou: −20!')).toBeVisible();
+  update({ ...drawer, startBy: null, latePenalty: 20 });
+  expect(screen.queryByText(/Demorou/)).toBeNull();
+});
+
+test('ajuda explica as regras desta partida', async () => {
+  setup({ settings: { mode: 'teams', theme: 'Animais', rounds: 2, drawSeconds: 120 } });
+  await userEvent.click(screen.getByRole('button', { name: 'Como se joga' }));
+  const dialog = screen.getByRole('dialog', { name: 'Como se joga' });
+  expect(within(dialog).getByText('Animais')).toBeVisible();
+  expect(within(dialog).getByText(/120 segundos/)).toBeVisible();
+  expect(within(dialog).getByText(/os pontos vão para a equipe/)).toBeVisible();
+});
+
+test('revelação mostra a perda por demora', () => {
+  setup({ phase: 'reveal', word, latePenalty: 50, scores: [score({ playerId: 'ana' }), score({ playerId: 'bia', name: 'Bia', turnPoints: -50 })] });
+  expect(screen.getByText('Ninguém acertou desta vez.')).toBeVisible();
+  expect(within(screen.getByRole('list', { name: 'Pontos do turno' })).getByRole('listitem')).toHaveTextContent('Bia desenhou (−50 por demorar)−50');
 });
 
 test('revelação sem acertos', () => {

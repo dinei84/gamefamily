@@ -89,7 +89,7 @@ describe('Lobby', () => {
     await receive('room:state', roomView());
     expect(await screen.findByText(/^192\.168\.0\.5:\d*\/sala\/ABCD$/)).toBeVisible();
     await userEvent.click(screen.getByRole('radio', { name: 'Equipes' }));
-    expect(socket.sentOf('room:configure')).toEqual([[{ gameId: 'rabisco', settings: { mode: 'teams', rounds: 2, drawSeconds: 90 } }]]);
+    expect(socket.sentOf('room:configure')).toEqual([[{ gameId: 'rabisco', settings: { mode: 'teams', theme: 'Sortido', rounds: 2, drawSeconds: 90 } }]]);
     await userEvent.click(screen.getByRole('button', { name: 'Começar partida' }));
     expect(socket.sentOf('game:start')).toHaveLength(1);
   });

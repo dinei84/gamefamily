@@ -101,7 +101,9 @@ describe('partida completa', () => {
     const text = JSON.stringify(caio.received);
     for (const secret of [...offered, word]) expect(text).not.toContain(secret);
     for (const { text: any } of WORDS) expect(text).not.toContain(`"${any}"`);
-    expect(bia.view.word!.text).toBe(word);
+    // Nem quem acertou a recebe de volta: a tela dele pode ser vista pelos outros.
+    await bia.until(() => bia.view.lastGuess!.result === 'correct');
+    expect(JSON.stringify(bia.received)).not.toContain(word);
   });
 });
 

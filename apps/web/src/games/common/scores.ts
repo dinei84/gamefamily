@@ -27,5 +27,8 @@ export function rank<T extends ScoreEntry>(scores: T[]): Ranked<T>[] {
     .map((entry, _, sorted) => ({ ...entry, position: sorted.findIndex((other) => other.score === entry.score) + 1 }));
 }
 
+/** "+75", "−20" */
+export const signed = (points: number) => (points < 0 ? `−${-points}` : `+${points}`);
+
 const listFormat = new Intl.ListFormat('pt-BR', { type: 'conjunction' });
 export const joinNames = (names: string[]) => listFormat.format(names);

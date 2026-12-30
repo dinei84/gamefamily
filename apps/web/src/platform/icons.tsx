@@ -44,3 +44,8 @@ export const InviteIcon = () => (
     <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5M20 14v3M14 20h3M20 20v.1" />
   </Icon>
 );
+export const HelpIcon = () => (
+  <Icon>
+    <path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM9.3 9.6c.2-3.6 5.6-3.4 5.4-.2-.1 2-2.7 2.1-2.7 4.3M12 17v.1" />
+  </Icon>
+);

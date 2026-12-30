@@ -1,4 +1,5 @@
 import {
+  ANY_THEME,
   MAX_PLAYERS,
   RABISCO_ID,
   rabiscoActionSchema,
@@ -30,7 +31,8 @@ export const rabisco: GameModule<RabiscoSettings, RabiscoAction> = {
     return incomplete ? `Cada equipe precisa de pelo menos ${MIN_PER_TEAM} jogadores.` : null;
   },
   async createSession({ players, settings, ctx, persistence }) {
-    const words = await persistence.words.listAll();
+    const all = await persistence.words.listAll();
+    const words = settings.theme === ANY_THEME ? all : all.filter(({ category }) => category === settings.theme);
     return new RabiscoSession({ players, settings, words, ctx });
   },
 };

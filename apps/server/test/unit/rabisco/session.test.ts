@@ -1,13 +1,14 @@
+import { DIFFICULTIES } from '@gamefamily/shared';
 import { describe, expect, it } from 'vitest';
 import { rabisco } from '../../../src/games/rabisco';
-import { STROKE, WORDS } from '../../helpers/fixtures';
+import { seededRandom, STROKE, testPersistence, WORDS } from '../../helpers/fixtures';
 import { player, RabiscoGame } from '../../helpers/rabisco-game';
 
 const VIEW = [{ type: 'view' }];
 
 describe('módulo', () => {
   it('aceita configuração vazia com valores padrão', () => {
-    expect(rabisco.settingsSchema.parse({})).toEqual({ mode: 'solo', rounds: 2, drawSeconds: 90 });
+    expect(rabisco.settingsSchema.parse({})).toEqual({ mode: 'solo', theme: 'Sortido', rounds: 2, drawSeconds: 90 });
   });
 
   it('exige jogadores conectados suficientes', () => {
@@ -20,6 +21,98 @@ describe('módulo', () => {
     expect(rabisco.startBlockedReason(three, teams)).toMatch('Cada equipe');
     expect(rabisco.startBlockedReason([...three, player('d', 'B')], teams)).toBeNull();
     expect([rabisco.usesTeams(solo), rabisco.usesTeams(teams)]).toEqual([false, true]);
+  });
+});
+
+describe('tema', () => {
+  it('só oferece palavras do tema escolhido, nas três dificuldades', async () => {
+    const persistence = await testPersistence();
+    const animals = ['foca', 'tatu', 'urubu'].map((text, i) => ({ id: text, text, difficulty: DIFFICULTIES[i]!, category: 'Animais' }));
+    await persistence.words.upsertMany(animals);
+    const settings = rabisco.settingsSchema.parse({ theme: 'Animais' });
+    const ctx = { now: 0, random: seededRandom(1) };
+    const session = await rabisco.createSession({ players: [player('ana'), player('bia')], settings, ctx, persistence });
+    expect(session.viewFor('ana', 0)).toMatchObject({ options: animals.map(({ text, difficulty }) => ({ text, difficulty, category: 'Animais' })) });
+    expect(rabisco.settingsSchema.safeParse({ theme: 'Xadrez' }).success).toBe(false);
+  });
+});
+
+describe('demora para começar a desenhar', () => {
+  const lateBy = (ms: number, latencyMs = 0) => {
+    const game = new RabiscoGame();
+    game.choose();
+    game.wait(ms);
+    game.act('ana', { type: 'draw', turnId: 1, ops: STROKE }, latencyMs);
+    return game;
+  };
+
+  it.each([
+    [9_999, 0],
+    [10_000, 10],
+    [14_999, 10],
+    [15_000, 20],
+    [30_000, 50],
+    [55_000, 50],
+  ])('primeiro traço aos %i ms custa %i', (ms, penalty) => {
+    const game = lateBy(ms);
+    expect(game.scoreOf('ana')).toBe(penalty === 0 ? 0 : -penalty);
+    expect(game.view('bia')).toMatchObject({ startBy: null, latePenalty: penalty });
+  });
+
+  it('cobra uma vez só, desconta a latência e soma com o que o desenho render', () => {
+    expect(lateBy(10_200, 250).scoreOf('ana')).toBe(0);
+    const game = lateBy(16_000);
+    game.wait(20_000);
+    game.draw(STROKE);
+    game.guess('bia');
+    game.guess('caio');
+    expect(game.view().scores[0]).toMatchObject({ playerId: 'ana', score: 30, turnPoints: 30 });
+  });
+
+  it('limpar a folha vazia não conta como começar', () => {
+    const game = new RabiscoGame();
+    game.choose();
+    game.draw([['c']]);
+    expect(game.view().startBy).toBe(10_000);
+  });
+
+  it('quem nem começa perde o máximo quando a vez acaba', () => {
+    const game = new RabiscoGame();
+    game.choose();
+    game.wait(60_000);
+    expect(game.view()).toMatchObject({ phase: 'reveal', latePenalty: 50 });
+    expect(game.scoreOf('ana')).toBe(-50);
+  });
+
+  it('o tempo sem conexão não conta', () => {
+    const game = new RabiscoGame();
+    game.choose();
+    game.wait(5000);
+    game.setConnected('ana', false);
+    game.wait(8000);
+    game.setConnected('ana', true);
+    expect(game.view().startBy).toBe(18_000);
+    game.wait(4000);
+    game.draw(STROKE);
+    expect(game.scoreOf('ana')).toBe(0);
+
+    const dropped = new RabiscoGame();
+    dropped.choose();
+    dropped.wait(5000);
+    dropped.setConnected('ana', false);
+    dropped.wait(10_000);
+    expect(dropped.view()).toMatchObject({ phase: 'reveal', latePenalty: 0 });
+  });
+
+  it('em equipes, sai também do placar da equipe', () => {
+    const game = new RabiscoGame({
+      players: [player('ana', 'A'), player('beto', 'B'), player('alex', 'A'), player('bruna', 'B')],
+      settings: { mode: 'teams' },
+    });
+    game.choose();
+    game.wait(12_000);
+    game.draw(STROKE);
+    expect(game.view().teamScores).toEqual({ A: -10, B: 0 });
   });
 });
 
@@ -61,6 +154,7 @@ describe('desenho', () => {
     game.now = 1234;
     expect(game.draw([['p', [1, 1]], ...STROKE])).toEqual([
       { type: 'stream', except: 'ana', payload: { type: 'draw', turnId: 1, at: 1234, ops: STROKE } },
+      ...VIEW,
     ]);
     expect(game.draw([['c'], ['u']])).toMatchObject([{ payload: { ops: [['c']] } }]);
     expect(game.draw([['u']])).toEqual([]);
@@ -107,16 +201,16 @@ describe('palpites', () => {
     for (const id of ['ana', 'bia', 'caio']) expect(game.view(id).feed).toEqual([]);
   });
 
-  it('certo revela a palavra só a quem acertou', () => {
+  it('certo não revela a palavra a ninguém, nem na tela de quem acertou', () => {
     const game = new RabiscoGame();
     game.choose();
     game.wait(30_000);
     game.guess('bia');
-    expect(game.view('bia')).toMatchObject({ phase: 'drawing', word: { text: 'gato' }, mask: null, lastGuess: { result: 'correct' } });
+    expect(game.view('bia')).toMatchObject({ phase: 'drawing', word: null, mask: '____', lastGuess: { result: 'correct' } });
     expect(game.view('caio')).toMatchObject({ word: null, mask: '____' });
     expect(game.view('caio').feed).toEqual([{ id: 1, playerId: 'bia', name: 'BIA', kind: 'correct', points: 75 }]);
     expect(game.view('caio').scores[1]).toMatchObject({ playerId: 'bia', score: 75, turnPoints: 75, guessed: true });
-    expect(JSON.stringify(game.view('caio'))).not.toContain('gato');
+    for (const id of ['bia', 'caio']) expect(JSON.stringify(game.view(id))).not.toContain('gato');
   });
 
   it('ignora desenhista, quem já acertou, turno divergente e fase errada', () => {
@@ -211,12 +305,14 @@ describe('partida individual', () => {
   it('paga proporcionalmente se o tempo acaba, e nada sem acertos', () => {
     const game = new RabiscoGame();
     game.choose();
+    game.draw(STROKE);
     game.guess('bia');
     game.wait(60_000);
     expect(game.view().phase).toBe('reveal');
     expect(game.scoreOf('ana')).toBe(25);
     game.wait(20_000);
     game.choose();
+    game.draw(STROKE);
     game.wait(60_000);
     expect(game.scoreOf('bia')).toBe(100);
   });
@@ -227,6 +323,7 @@ describe('partida individual', () => {
     while (!game.session.result()) {
       drawers.push(`${game.view().round}:${game.drawer}`);
       game.choose();
+      game.draw(STROKE);
       if (game.drawer !== 'caio') game.guess('caio');
       game.wait(80_000);
     }
@@ -377,7 +474,7 @@ describe('presença', () => {
     game.setConnected('bia', false);
     game.send({ type: 'join', player: player('bia') });
     expect(game.view('bia').scores).toHaveLength(3);
-    expect(game.view('bia')).toMatchObject({ word: { text: 'gato' }, scores: [{}, { score: 100, connected: true }, {}] });
+    expect(game.view('bia')).toMatchObject({ scores: [{}, { score: 100, connected: true, guessed: true }, {}] });
   });
 
   it('com menos de 2 jogadores a partida termina, pagando o desenhista', () => {
@@ -434,8 +531,9 @@ describe('partida em equipes', () => {
     while (!game.session.result()) {
       drawers.push(game.drawer);
       game.choose();
+      game.draw(STROKE);
       if (game.drawer === 'ana') game.guess('alex');
-      game.wait(80_000);
+      game.wait(game.view().phase === 'reveal' ? 20_000 : 80_000);
     }
     expect(drawers).toEqual(['ana', 'beto', 'alex', 'bruna']);
     expect(game.session.result()).toMatchObject({ teamScores: { A: 100, B: 0 }, ranking: [{ playerId: 'alex', team: 'A' }, {}, {}, {}] });

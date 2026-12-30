@@ -1,5 +1,6 @@
-import type { Difficulty, RabiscoView } from '@gamefamily/shared';
+import { LATE_START_SECONDS, latePenalty, type Difficulty, type RabiscoView } from '@gamefamily/shared';
 import type { CSSProperties } from 'react';
+import { useRemaining } from '../common/Timer';
 import { describeMask, DIFFICULTY_LABEL } from './labels';
 
 export const DifficultyTag = ({ difficulty }: { difficulty: Difficulty }) => (
@@ -7,7 +8,7 @@ export const DifficultyTag = ({ difficulty }: { difficulty: Difficulty }) => (
 );
 
 /** O que este jogador pode saber da palavra agora: ela inteira ou só os espaços. */
-export function Prompt({ view }: { view: RabiscoView }) {
+export function Prompt({ view, now }: { view: RabiscoView; now(): number }) {
   const { word, mask, category, difficulty } = view;
   const shownCategory = word?.category ?? category;
   const shownDifficulty = word?.difficulty ?? difficulty;
@@ -24,8 +25,22 @@ export function Prompt({ view }: { view: RabiscoView }) {
       <p className="prompt__about">
         {shownCategory && <span>{shownCategory}</span>}
         {shownDifficulty && <DifficultyTag difficulty={shownDifficulty} />}
+        {view.role === 'drawer' && view.startBy !== null && <StartWarning startBy={view.startBy} now={now} />}
       </p>
     </div>
+  );
+}
+
+/** Some no primeiro traço. */
+function StartWarning({ startBy, now }: { startBy: number; now(): number }) {
+  // Muda de número até o fim do turno, então não para no prazo.
+  useRemaining(Infinity, now);
+  const lateMs = now() - startBy;
+  const penalty = latePenalty(lateMs);
+  return (
+    <strong className={`start-warning ${penalty > 0 ? 'start-warning--late' : ''}`}>
+      {penalty > 0 ? `Demorou: −${penalty}!` : `Comece em ${Math.min(LATE_START_SECONDS, Math.ceil(-lateMs / 1000))} s`}
+    </strong>
   );
 }
 

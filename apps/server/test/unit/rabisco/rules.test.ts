@@ -34,7 +34,25 @@ describe('comparação de palpites', () => {
     expect(compareGuess(guess, word)).toBe('close'));
 
   it.each([
+    ['gtao', 'gato'],
+    ['um elefnate', 'elefante'],
+    ['taxtaruxa', 'tartaruga'],
+    ['leões', 'leão'],
+    ['nuvens', 'nuvem'],
+    ['faróis', 'farol'],
+    ['uvas', 'uva'],
+    ['gatinho', 'gato'],
+    ['escova dente', 'escova de dentes'],
+    ['escova', 'escova de dentes'],
+    ['cavalo troia', 'Cavalo de Troia'],
+  ])('"%s" entregaria "%s" e por isso não pode ser publicado', (guess, word) =>
+    expect(compareGuess(guess, word)).toBe('close'));
+
+  it.each([
     ['sal', 'sol'],
+    ['cadeira', 'escova de dentes'],
+    ['leite', 'leão'],
+    ['tartaruga', 'elefante'],
     ['soldado', 'sol'],
     ['otga', 'gato'],
     ['cachorro', 'gato'],

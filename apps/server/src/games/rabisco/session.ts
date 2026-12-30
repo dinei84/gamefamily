@@ -2,6 +2,8 @@ import {
   BASE_POINTS,
   CHOOSE_SECONDS,
   DRAWER_GRACE_SECONDS,
+  LATE_START_SECONDS,
+  latePenalty,
   MAX_LAG_COMPENSATION_MS,
   REVEAL_SECONDS,
   TEAMS,
@@ -105,7 +107,7 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
     this.state.players = this.state.players.filter(({ id }) => id !== playerId);
 
     if (!this.hasEnoughPlayers()) {
-      if (turn.phase === 'drawing') this.rewardDrawer();
+      if (turn.phase === 'drawing') this.settleDrawer(ctx.now);
       this.state.finished = true;
     } else if (playerId === turn.drawer.id) {
       if (turn.phase !== 'reveal') this.endTurn(ctx);
@@ -119,9 +121,18 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
     const player = this.findPlayer(playerId);
     if (!player || player.connected === connected) return NOTHING;
     player.connected = connected;
-    if (playerId === this.state.turn.drawer.id) this.state.turn.drawerAbsentSince = connected ? null : ctx.now;
+    if (playerId === this.state.turn.drawer.id) this.setDrawerConnected(connected, ctx.now);
     else this.endTurnIfAllGuessed(ctx);
     return VIEW;
+  }
+
+  private setDrawerConnected(connected: boolean, now: number): void {
+    const { turn } = this.state;
+    // O tempo sem conexão não conta como demora para começar.
+    if (connected && turn.startBy !== null && turn.drawerAbsentSince !== null) {
+      turn.startBy += now - Math.max(turn.drawerAbsentSince, turn.phaseStartedAt);
+    }
+    turn.drawerAbsentSince = connected ? null : now;
   }
 
   private hasEnoughPlayers(): boolean {
@@ -145,7 +156,7 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
     }
     if (role !== 'drawer') return NOTHING;
     if (action.type === 'pick') return this.pick(action.index);
-    return action.type === 'choose' ? this.choose(action.index, ctx) : this.draw(playerId, action, ctx);
+    return action.type === 'choose' ? this.choose(action.index, ctx) : this.draw(playerId, action, latencyMs, ctx);
   }
 
   private skipReveal(turnId: number, ctx: GameContext): GameEffect[] {
@@ -168,13 +179,16 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
     return VIEW;
   }
 
-  private draw(playerId: string, action: { turnId: number; ops: DrawOp[] }, ctx: GameContext): GameEffect[] {
+  private draw(playerId: string, action: { turnId: number; ops: DrawOp[] }, latencyMs: number, ctx: GameContext): GameEffect[] {
     const { turn } = this.state;
     if (turn.phase !== 'drawing' || action.turnId !== turn.id) return NOTHING;
     const ops = turn.drawing.apply(action.ops);
     if (ops.length === 0) return NOTHING;
     const payload: RabiscoStream = { type: 'draw', turnId: turn.id, at: ctx.now, ops };
-    return [{ type: 'stream', payload, except: playerId }];
+    const stream: GameEffect = { type: 'stream', payload, except: playerId };
+    if (turn.startBy === null || !ops.some(([op]) => op === 'b')) return [stream];
+    this.chargeLateStart(sentAt(ctx.now, latencyMs));
+    return [stream, ...VIEW];
   }
 
   private guess(
@@ -193,8 +207,7 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
 
     if (result === 'wrong') turn.feed.push({ ...author, kind: 'guess', text: action.text });
     if (result === 'correct') {
-      const lag = Math.min(Math.max(latencyMs, 0), MAX_LAG_COMPENSATION_MS);
-      const guessedAt = Math.max(turn.phaseStartedAt, ctx.now - lag);
+      const guessedAt = Math.max(turn.phaseStartedAt, sentAt(ctx.now, latencyMs));
       const points = guesserPoints(BASE_POINTS[turn.word.difficulty], turn.deadline - guessedAt, settings.drawSeconds * 1000);
       turn.guessed.add(player.id);
       this.addPoints(player, points);
@@ -231,6 +244,7 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
     this.deck.markDrawn(word);
     this.state.turn.word = word;
     this.enterPhase('drawing', this.state.settings.drawSeconds, ctx);
+    this.state.turn.startBy = ctx.now + LATE_START_SECONDS * 1000;
   }
 
   private endTurnIfAllGuessed(ctx: GameContext): void {
@@ -244,12 +258,26 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
       this.nextTurn(ctx);
       return;
     }
-    this.rewardDrawer();
+    this.settleDrawer(ctx.now);
     this.enterPhase('reveal', REVEAL_SECONDS, ctx);
   }
 
-  private rewardDrawer(): void {
+  /** Cobra a demora de quem está começando agora, ou nem começou e a vez acabou. */
+  private chargeLateStart(at: number): void {
+    const { turn, settings, teamScores } = this.state;
+    const drawer = this.findPlayer(turn.drawer.id);
+    if (turn.startBy === null) return;
+    const penalty = latePenalty(at - turn.startBy);
+    turn.startBy = null;
+    if (!drawer || penalty === 0) return;
+    turn.latePenalty = penalty;
+    this.addPoints(drawer, -penalty);
+    if (settings.mode === 'teams') teamScores[drawer.team] -= penalty;
+  }
+
+  private settleDrawer(now: number): void {
     const { turn, settings } = this.state;
+    this.chargeLateStart(turn.drawerAbsentSince ?? now);
     const drawer = this.findPlayer(turn.drawer.id);
     if (settings.mode !== 'solo' || !drawer || !turn.word || turn.guessed.size === 0) return;
     const correct = turn.guessed.size;
@@ -282,6 +310,8 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
       drawing: new Drawing(),
       guessed: new Set(),
       points: new Map(),
+      startBy: null,
+      latePenalty: 0,
       lastGuess: new Map(),
       feed: [],
     };
@@ -298,10 +328,14 @@ export class RabiscoSession implements GameSession<RabiscoAction> {
 
   private addPoints(player: RabiscoPlayer, points: number): void {
     player.score += points;
-    this.state.turn.points.set(player.id, points);
+    const { points: gained } = this.state.turn;
+    gained.set(player.id, (gained.get(player.id) ?? 0) + points);
   }
 
   private findPlayer(playerId: string): RabiscoPlayer | undefined {
     return this.state.players.find(({ id }) => id === playerId);
   }
 }
+
+/** Desconta a latência medida pelo servidor, até o limite. */
+const sentAt = (now: number, latencyMs: number) => now - Math.min(Math.max(latencyMs, 0), MAX_LAG_COMPENSATION_MS);

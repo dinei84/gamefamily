@@ -1,3 +1,4 @@
+import { DIFFICULTIES, THEMES } from '@gamefamily/shared';
 import { describe, expect, it } from 'vitest';
 import { SEED_WORDS } from '../../../src/persistence/seed/words';
 
@@ -17,12 +18,9 @@ describe('palavras iniciais', () => {
     expect(SEED_WORDS.filter((w) => !/^[a-z]+(-[a-z]+)*$/.test(w.id))).toEqual([]);
   });
 
-  it.each([
-    ['easy', 130],
-    ['medium', 130],
-    ['hard', 110],
-  ] as const)('tem palavras %s suficientes (mínimo %i)', (difficulty, min) => {
-    expect(SEED_WORDS.filter((w) => w.difficulty === difficulty).length).toBeGreaterThanOrEqual(min);
+  it.each(THEMES)('o tema "%s" tem ao menos 15 palavras de cada dificuldade', (theme) => {
+    const count = (difficulty: string) => SEED_WORDS.filter((w) => w.category === theme && w.difficulty === difficulty).length;
+    for (const difficulty of DIFFICULTIES) expect(count(difficulty)).toBeGreaterThanOrEqual(15);
   });
 
   it('usa só letras, espaços simples e hífens, com 2 a 25 caracteres', () => {

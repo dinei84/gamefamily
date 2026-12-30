@@ -186,6 +186,10 @@
   font-weight: 700;
 }
 
+.score__gain--loss {
+  color: var(--red);
+}
+
 .score__total {
   min-width: 4ch;
   font-weight: 700;
