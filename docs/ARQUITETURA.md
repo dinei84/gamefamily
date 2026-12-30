@@ -36,9 +36,9 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - Rodada: **letra** (4 s) → **escrita** (60, 90 ou 120 s) → **parada** (até 5 s, só se alguém pedir STOP) → **conferência** (20 s por categoria) → **placar** (20 s; na última rodada vai direto ao pódio).
 - STOP exige todas as categorias com a letra certa. Letras não se repetem na partida.
 - Cada tecla envia `fill`; o servidor só reenvia a visão quando muda o número de categorias preenchidas. Respostas alheias só saem do servidor na conferência da sua categoria.
-- Votação: votam os conectados, menos o autor. Anula com `piso(votantes ÷ 2) + 1` votos contra; empate e abstenção mantêm a palavra. A primeira contestação de cada palavra garante pelo menos 15 s de prazo.
-- `pause` (anfitrião) tira o prazo da conferência; o `next` seguinte fecha a categoria com os votos do momento, mesmo que falte alguém votar.
-- O anfitrião encurta a conferência e o placar com `next`, mas não enquanto houver votação que ainda possa mudar.
+- Votação: votam os conectados, menos o autor. Anula com `piso(votantes ÷ 2) + 1` votos contra; empate e abstenção mantêm a palavra. A contestação para o relógio; a votação fecha quando todos votam (ou no `closeVote` do anfitrião) e o resultado fica congelado. Fechada a última, o relógio volta com o que restava, no mínimo 8 s.
+- `pause` (anfitrião) tira o prazo da conferência; o `next` seguinte fecha a categoria.
+- O anfitrião encurta a conferência e o placar com `next`, mas nunca com votação aberta, nem na pausa.
 - Pontos: 15 (única válida na categoria), 10 (diferente), 5 (repetida, ignorando acentos, caixa e pontuação). Resposta anulada não conta como repetida.
 - Quem entra durante a escrita já joga; depois dela, espera a próxima letra.
 

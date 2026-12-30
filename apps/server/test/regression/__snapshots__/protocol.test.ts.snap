@@ -498,6 +498,35 @@ exports[`esquemas de entrada não mudaram 1`] = `
       },
       {
         "properties": {
+          "category": {
+            "maximum": 7,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "playerId": {
+            "maxLength": 100,
+            "type": "string",
+          },
+          "round": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "closeVote",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "round",
+          "category",
+          "playerId",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
           "stepId": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,

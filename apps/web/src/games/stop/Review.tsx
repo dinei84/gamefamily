@@ -16,6 +16,8 @@ export function Review({ view, review, playerId, online, send, onPause, onNext }
   const vote = (authorId: string, accept: boolean) =>
     send({ type: 'vote', round: view.round, category: review.category, playerId: authorId, accept });
 
+  const closeVote = (authorId: string) => send({ type: 'closeVote', round: view.round, category: review.category, playerId: authorId });
+
   return (
     <div className="stop__body stop__review">
       <h1>
@@ -33,7 +35,13 @@ export function Review({ view, review, playerId, online, send, onPause, onNext }
               {NOTES[answer.status] && <small>{NOTES[answer.status]}</small>}
             </div>
             <strong className="answer__points">{answer.points > 0 ? `+${answer.points}` : '0'}</strong>
-            <Contest answer={answer} mine={answer.playerId === playerId} online={online} onVote={(accept) => vote(answer.playerId, accept)} />
+            <Contest
+              answer={answer}
+              mine={answer.playerId === playerId}
+              online={online}
+              onVote={(accept) => vote(answer.playerId, accept)}
+              onClose={onNext && (() => void closeVote(answer.playerId))}
+            />
           </li>
         ))}
       </ul>
@@ -45,8 +53,14 @@ export function Review({ view, review, playerId, online, send, onPause, onNext }
       {onNext && onPause && (
         <div className="stop__controls">
           {view.paused ? (
-            <button type="button" className="button" disabled={!online} onClick={onNext}>
-              <span aria-hidden="true">▶</span> Play
+            <button type="button" className="button" disabled={!online || review.voting} onClick={onNext}>
+              {review.voting ? (
+                'Esperando os votos'
+              ) : (
+                <>
+                  <span aria-hidden="true">▶</span> Play
+                </>
+              )}
             </button>
           ) : (
             <>
@@ -66,12 +80,21 @@ export function Review({ view, review, playerId, online, send, onPause, onNext }
 
 const NOTES: Record<StopReviewAnswer['status'], string> = {
   valid: '',
-  annulled: 'anulada pela votação',
+  annulled: '',
   wrongLetter: 'letra errada',
   empty: '',
 };
 
-function Contest({ answer, mine, online, onVote }: { answer: StopReviewAnswer; mine: boolean; online: boolean; onVote(accept: boolean): void }) {
+interface ContestProps {
+  answer: StopReviewAnswer;
+  mine: boolean;
+  online: boolean;
+  onVote(accept: boolean): void;
+  /** Só o anfitrião encerra sem esperar quem falta. */
+  onClose: (() => void) | null;
+}
+
+function Contest({ answer, mine, online, onVote, onClose }: ContestProps) {
   const { contest, status } = answer;
   const author = mine ? 'sua resposta' : `a resposta de ${answer.name}`;
   if (!contest) {
@@ -80,6 +103,18 @@ function Contest({ answer, mine, online, onVote }: { answer: StopReviewAnswer; m
       <button type="button" className="button button--quiet button--small answer__contest" disabled={!online} aria-label={`Contestar ${author}`} onClick={() => onVote(false)}>
         Contestar
       </button>
+    );
+  }
+  if (contest.closed) {
+    return (
+      <div className="contest contest--closed" role="group" aria-label={`Votação sobre ${author}`}>
+        <p role="status">
+          <strong>Votação concluída:</strong> {status === 'annulled' ? 'palavra anulada' : 'a palavra vale'}
+        </p>
+        <p className="contest__result">
+          {contest.inFavor} vale · {contest.against} não vale
+        </p>
+      </div>
     );
   }
   return (
@@ -102,6 +137,16 @@ function Contest({ answer, mine, online, onVote }: { answer: StopReviewAnswer; m
           </button>
         </div>
       )}
+      <div className="contest__waiting">
+        <p>
+          {contest.waitingFor.length === 1 ? 'Falta votar' : 'Faltam votar'}: {contest.waitingFor.join(', ')}
+        </p>
+        {onClose && (
+          <button type="button" className="button button--quiet button--small" disabled={!online} aria-label={`Encerrar votação sobre ${author}`} onClick={onClose}>
+            Encerrar votação
+          </button>
+        )}
+      </div>
     </div>
   );
 }

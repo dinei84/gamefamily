@@ -63,8 +63,9 @@ O anfitrião escolhe o modo no começo:
 
 - Em cada rodada o jogo sorteia uma letra (K, W, X, Y e Z ficam de fora), e todos preenchem as categorias ao mesmo tempo.
 - Com tudo preenchido, o botão **STOP!** libera. Quem tocar primeiro para a rodada; os outros têm mais 5 segundos para terminar a palavra.
-- Na conferência aparece uma categoria por vez, com as respostas de todos. Qualquer um pode **contestar** a palavra de outra pessoa, e aí todos votam, menos quem escreveu.
-- Se a discussão render, o anfitrião toca em **Pausar**: o relógio some e os votos continuam abertos. No **Play**, vale o resultado do momento e o jogo segue para a próxima categoria.
+- Na conferência aparece uma categoria por vez, com as respostas de todos. Qualquer um pode **contestar** a palavra de outra pessoa, e aí todos votam, menos quem escreveu. O relógio para e a tela mostra quem falta votar.
+- A votação termina quando **todos votam**, e aparece “Votação concluída” com o resultado, que não muda mais. Só dá para seguir depois de concluir todas. Se alguém não votar, o anfitrião pode **encerrar a votação** com os votos que já tem.
+- Se a discussão render, o anfitrião toca em **Pausar**: o relógio some e os votos continuam abertos. No **Play**, com as votações concluídas, o jogo segue para a próxima categoria.
 - A palavra é anulada se **mais da metade** de quem pode votar disser que não vale. Empate ou voto que faltou favorecem a palavra. Quem está sem conexão não entra na conta.
 
 | Pessoas na partida | Podem votar | Votos para anular |

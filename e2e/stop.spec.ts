@@ -41,9 +41,12 @@ test('Stop: trocar de jogo no lobby, escrever, parar, contestar e votar', async 
   await ana.getByRole('button', { name: 'Contestar a resposta de Bia' }).click();
   await expect(caio.getByRole('group', { name: 'Votação sobre a resposta de Bia' })).toContainText('1 de 2 votos para anular');
   await expect(bia.getByText('Sua palavra está em votação')).toBeVisible();
+  await expect(bia.getByText('Falta votar: Caio')).toBeVisible();
+  await expect(bia.getByRole('timer')).toHaveCount(0);
   await expect(ana.getByRole('button', { name: 'Esperando os votos' })).toBeDisabled();
   await caio.getByRole('button', { name: 'Não vale' }).click();
-  for (const page of [ana, bia, caio]) await expect(page.getByText('anulada pela votação')).toBeVisible();
+  for (const page of [ana, bia, caio]) await expect(page.getByText('Votação concluída: palavra anulada')).toBeVisible();
+  await expect(bia.getByText('Sua palavra está em votação')).toHaveCount(0);
   await expect(ana.locator('.answer').first().locator('.answer__points')).toHaveText('+15');
 
   for (let category = 0; category < 6; category++) {
@@ -90,6 +93,9 @@ test('uma sala, vários jogos: convite no meio, pausa e troca de jogo', async ({
     await expect(page.getByRole('timer')).toHaveCount(0);
   }
   await bia.getByRole('button', { name: 'Contestar a resposta de Caio' }).click();
+  await expect(ana.getByRole('button', { name: 'Esperando os votos' })).toBeDisabled();
+  await ana.getByRole('button', { name: 'Vale', exact: true }).click();
+  await expect(caio.getByText('Votação concluída: a palavra vale')).toBeVisible();
   await ana.getByRole('button', { name: 'Play' }).click();
   await expect(bia.getByText('2 de 6')).toBeVisible();
   await expect(bia.getByRole('timer')).toBeVisible();

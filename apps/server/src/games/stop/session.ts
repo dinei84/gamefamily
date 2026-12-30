@@ -6,7 +6,7 @@ import {
   STOP_ID,
   STOP_LETTERS,
   STOPPING_SECONDS,
-  VOTE_SECONDS,
+  VOTE_RESULT_SECONDS,
   type StopAction,
   type StopReviewAnswer,
   type StopSettings,
@@ -27,12 +27,18 @@ interface StopPlayer extends GamePlayer {
 
 type Phase = StopView['phase'];
 
+interface Contest {
+  votes: Votes;
+  /** Preenchido quando a votação termina; daí em diante nada muda, nem se alguém cair ou voltar. */
+  result: Tally | null;
+}
+
 interface JudgedAnswer {
   player: StopPlayer;
   text: string;
   status: StopReviewAnswer['status'];
   points: number;
-  votes: Votes | undefined;
+  contest: Contest | undefined;
   tally: Tally | null;
 }
 
@@ -41,8 +47,11 @@ export class StopSession implements GameSession<StopAction> {
   private readonly settings: StopSettings;
   private readonly usedLetters = new Set<string>();
   private phase: Phase = 'letter';
-  /** Infinity = conferência pausada. */
+  /** Infinity = relógio parado: conferência pausada ou votação aberta. */
   private deadline = 0;
+  private paused = false;
+  /** Quanto faltava da conferência quando a votação parou o relógio. */
+  private remainingMs = 0;
   private stepId = 0;
   private round = 0;
   private letter = '';
@@ -51,7 +60,7 @@ export class StopSession implements GameSession<StopAction> {
   private answers = new Map<string, string[]>();
   private category = 0;
   /** Contestações da categoria em conferência, por autor. */
-  private contests = new Map<string, Votes>();
+  private contests = new Map<string, Contest>();
 
   constructor({ players, settings, ctx }: { players: GamePlayer[]; settings: StopSettings; ctx: GameContext }) {
     this.settings = settings;
@@ -63,11 +72,11 @@ export class StopSession implements GameSession<StopAction> {
     if (this.phase === 'finished') return NOTHING;
     switch (event.type) {
       case 'join':
-        return this.join(event.player);
+        return this.join(event.player, ctx);
       case 'leave':
-        return this.leave(event.playerId);
+        return this.leave(event.playerId, ctx);
       case 'connection':
-        return this.setConnected(event.playerId, event.connected);
+        return this.setConnected(event.playerId, event.connected, ctx);
       case 'timeout':
         if (ctx.now < this.deadline) return NOTHING;
         this.advance(ctx);
@@ -78,7 +87,7 @@ export class StopSession implements GameSession<StopAction> {
   }
 
   nextDeadline(): number | null {
-    return this.phase === 'finished' || this.isPaused() ? null : this.deadline;
+    return this.phase === 'finished' || this.deadline === Infinity ? null : this.deadline;
   }
 
   syncFor(): unknown[] {
@@ -105,7 +114,7 @@ export class StopSession implements GameSession<StopAction> {
       stepId,
       letter,
       deadline: this.nextDeadline(),
-      paused: this.isPaused(),
+      paused: this.paused,
       serverNow: now,
       stoppedBy: this.stoppedBy,
       answers: this.isWriting() ? (this.answers.get(playerId) ?? null) : null,
@@ -123,26 +132,28 @@ export class StopSession implements GameSession<StopAction> {
 
   // ---------- Presença ----------
 
-  private join(player: GamePlayer): GameEffect[] {
-    if (this.find(player.id)) return this.setConnected(player.id, player.connected);
+  private join(player: GamePlayer, ctx: GameContext): GameEffect[] {
+    if (this.find(player.id)) return this.setConnected(player.id, player.connected, ctx);
     this.players.push(newPlayer(player));
     if (this.phase === 'letter' || this.isWriting()) this.answers.set(player.id, this.blankAnswers());
     return VIEW;
   }
 
-  private leave(playerId: string): GameEffect[] {
+  private leave(playerId: string, ctx: GameContext): GameEffect[] {
     if (!this.find(playerId)) return NOTHING;
     this.players = this.players.filter(({ id }) => id !== playerId);
     this.answers.delete(playerId);
     this.contests.delete(playerId);
     if (this.players.length < MIN_PLAYERS) this.phase = 'finished';
+    this.settleVotes(ctx);
     return VIEW;
   }
 
-  private setConnected(playerId: string, connected: boolean): GameEffect[] {
+  private setConnected(playerId: string, connected: boolean, ctx: GameContext): GameEffect[] {
     const player = this.find(playerId);
     if (!player || player.connected === connected) return NOTHING;
     player.connected = connected;
+    this.settleVotes(ctx);
     return VIEW;
   }
 
@@ -156,6 +167,7 @@ export class StopSession implements GameSession<StopAction> {
     if (action.round !== this.round) return NOTHING;
     if (action.type === 'fill') return this.fill(playerId, action.category, action.text);
     if (action.type === 'stop') return this.callStop(playerId, ctx);
+    if (action.type === 'closeVote') return fromHost ? this.closeVote(action, ctx) : NOTHING;
     return this.vote(playerId, action, ctx);
   }
 
@@ -186,28 +198,37 @@ export class StopSession implements GameSession<StopAction> {
     if (this.phase !== 'review' || category !== this.category || voterId === authorId) return NOTHING;
     const text = this.answers.get(authorId)?.[category];
     if (text === undefined || statusOf(text, this.letter, false) !== 'valid') return NOTHING;
-    let votes = this.contests.get(authorId);
-    if (!votes) {
+    let contest = this.contests.get(authorId);
+    if (!contest) {
       if (accept) return NOTHING;
-      votes = new Map();
-      this.contests.set(authorId, votes);
-      this.deadline = Math.max(this.deadline, ctx.now + VOTE_SECONDS * 1000);
+      contest = { votes: new Map(), result: null };
+      this.contests.set(authorId, contest);
+      if (this.deadline !== Infinity) this.stopClock(ctx);
     }
-    if (votes.get(voterId) === accept) return NOTHING;
-    votes.set(voterId, accept);
+    if (contest.result || contest.votes.get(voterId) === accept) return NOTHING;
+    contest.votes.set(voterId, accept);
+    this.settleVotes(ctx);
+    return VIEW;
+  }
+
+  private closeVote({ category, playerId: authorId }: { category: number; playerId: string }, ctx: GameContext): GameEffect[] {
+    const contest = this.contests.get(authorId);
+    if (this.phase !== 'review' || category !== this.category || !contest || contest.result) return NOTHING;
+    contest.result = tally(contest.votes, this.votersOf(authorId));
+    this.settleVotes(ctx);
     return VIEW;
   }
 
   private pause(stepId: number): GameEffect[] {
-    if (stepId !== this.stepId || this.phase !== 'review' || this.isPaused()) return NOTHING;
+    if (stepId !== this.stepId || this.phase !== 'review' || this.paused) return NOTHING;
+    this.paused = true;
     this.deadline = Infinity;
     return VIEW;
   }
 
   private skip(stepId: number, ctx: GameContext): GameEffect[] {
     if (stepId !== this.stepId || (this.phase !== 'review' && this.phase !== 'score')) return NOTHING;
-    // Na pausa não há prazo que encerre a votação: quem decide a hora de seguir é o anfitrião.
-    if (this.phase === 'review' && !this.isPaused() && this.isVoting(this.judge())) return NOTHING;
+    if (this.phase === 'review' && this.isVoting()) return NOTHING;
     this.advance(ctx);
     return VIEW;
   }
@@ -248,6 +269,7 @@ export class StopSession implements GameSession<StopAction> {
 
   private enter(phase: Phase, seconds: number, ctx: GameContext): void {
     this.phase = phase;
+    this.paused = false;
     this.deadline = ctx.now + seconds * 1000;
     this.stepId++;
   }
@@ -258,25 +280,46 @@ export class StopSession implements GameSession<StopAction> {
     const judged = this.players.flatMap((player) => {
       const text = this.answers.get(player.id)?.[this.category];
       if (text === undefined) return [];
-      const votes = this.contests.get(player.id);
-      const voters = this.players.filter(({ id, connected }) => connected && id !== player.id).map(({ id }) => id);
-      const result = votes ? tally(votes, voters) : null;
-      return [{ player, text, votes, tally: result, status: statusOf(text, this.letter, result?.annulled ?? false) }];
+      const contest = this.contests.get(player.id);
+      const result = contest ? (contest.result ?? tally(contest.votes, this.votersOf(player.id))) : null;
+      return [{ player, text, contest, tally: result, status: statusOf(text, this.letter, contest?.result?.annulled ?? false) }];
     });
     const points = pointsFor(judged);
     return judged.map((answer, index) => ({ ...answer, points: points[index]! }));
   }
 
-  private isVoting(judged: JudgedAnswer[]): boolean {
-    return judged.some((answer) => answer.tally?.open);
+  /** Quem está conectado, menos o autor. */
+  private votersOf(authorId: string): string[] {
+    return this.players.filter(({ id, connected }) => connected && id !== authorId).map(({ id }) => id);
+  }
+
+  private isVoting(): boolean {
+    return [...this.contests.values()].some(({ result }) => !result);
+  }
+
+  private stopClock(ctx: GameContext): void {
+    this.remainingMs = this.deadline - ctx.now;
+    this.deadline = Infinity;
+  }
+
+  /** Encerra as votações em que todos já votaram e, sem nenhuma aberta, devolve o relógio. */
+  private settleVotes(ctx: GameContext): void {
+    if (this.phase !== 'review') return;
+    for (const [authorId, contest] of this.contests) {
+      if (contest.result) continue;
+      const result = tally(contest.votes, this.votersOf(authorId));
+      if (!result.open) contest.result = result;
+    }
+    if (this.deadline === Infinity && !this.paused && !this.isVoting()) {
+      this.deadline = ctx.now + Math.max(this.remainingMs, VOTE_RESULT_SECONDS * 1000);
+    }
   }
 
   private reviewFor(viewerId: string): NonNullable<StopView['review']> {
-    const judged = this.judge();
     return {
       category: this.category,
-      voting: this.isVoting(judged),
-      answers: judged.map(({ player, text, status, points, votes, tally: result }) => ({
+      voting: this.isVoting(),
+      answers: this.judge().map(({ player, text, status, points, contest, tally: result }) => ({
         playerId: player.id,
         name: player.name,
         text,
@@ -287,17 +330,15 @@ export class StopSession implements GameSession<StopAction> {
           inFavor: result.inFavor,
           needed: result.needed,
           voters: result.voters,
-          myVote: votes!.get(viewerId) ?? null,
+          myVote: contest!.votes.get(viewerId) ?? null,
+          closed: contest!.result !== null,
+          waitingFor: contest!.result ? [] : this.votersOf(player.id).filter((id) => !contest!.votes.has(id)).map((id) => this.find(id)!.name),
         },
       })),
     };
   }
 
   // ---------- Apoio ----------
-
-  private isPaused(): boolean {
-    return this.phase === 'review' && this.deadline === Infinity;
-  }
 
   private isWriting(): boolean {
     return this.phase === 'writing' || this.phase === 'stopping';

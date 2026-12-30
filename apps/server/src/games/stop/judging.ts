@@ -9,7 +9,7 @@ export interface Tally {
   needed: number;
   voters: number;
   annulled: boolean;
-  /** Os votos que faltam ainda podem mudar o resultado. */
+  /** Ainda falta alguém votar. */
   open: boolean;
 }
 
@@ -21,9 +21,7 @@ export function tally(votes: Votes, voters: string[]): Tally {
   const cast = voters.map((id) => votes.get(id)).filter((vote) => vote !== undefined);
   const against = cast.filter((accept) => !accept).length;
   const needed = Math.floor(voters.length / 2) + 1;
-  const missing = voters.length - cast.length;
-  const annulled = against >= needed;
-  return { against, inFavor: cast.length - against, needed, voters: voters.length, annulled, open: !annulled && against + missing >= needed };
+  return { against, inFavor: cast.length - against, needed, voters: voters.length, annulled: against >= needed, open: cast.length < voters.length };
 }
 
 type Status = StopReviewAnswer['status'];

@@ -80,7 +80,7 @@ test('STOP de outra pessoa: aviso com o nome e campos ainda abertos', () => {
 });
 
 const answer = (patch: Partial<StopReviewAnswer>): StopReviewAnswer => ({ playerId: 'ana', name: 'Ana', text: 'Beto', status: 'valid', points: 10, contest: null, ...patch });
-const contest = { against: 1, inFavor: 0, needed: 2, voters: 3, myVote: null };
+const contest = { against: 1, inFavor: 0, needed: 2, voters: 3, myVote: null, closed: false, waitingFor: ['Caio', 'Duda'] };
 const review = (answers: StopReviewAnswer[], voting = false): Partial<StopView> => ({ phase: 'review', answers: null, review: { category: 1, answers, voting } });
 
 test('conferência: contesta a palavra dos outros, nunca a própria nem as que já valem zero', async () => {
@@ -98,20 +98,42 @@ test('conferência: votação com contagem, e o anfitrião espera', async () => 
   const { props } = setup(review([answer({ contest }), answer({ playerId: 'bia', name: 'Bia', contest })], true));
   expect(screen.getByRole('button', { name: 'Esperando os votos' })).toBeDisabled();
   const mine = screen.getByRole('group', { name: 'Votação sobre sua resposta' });
-  expect(within(mine).queryByRole('button')).toBeNull();
+  expect(within(mine).queryByRole('button', { name: /vale/i })).toBeNull();
   const theirs = screen.getByRole('group', { name: 'Votação sobre a resposta de Bia' });
   expect(theirs).toHaveTextContent('1 de 2 votos para anular');
   await userEvent.click(within(theirs).getByRole('button', { name: 'Vale' }));
   expect(props.send).toHaveBeenCalledWith({ type: 'vote', round: 1, category: 1, playerId: 'bia', accept: true });
+  expect(theirs).toHaveTextContent('Faltam votar: Caio, Duda');
+  await userEvent.click(within(theirs).getByRole('button', { name: /Encerrar votação/ }));
+  expect(props.send).toHaveBeenLastCalledWith({ type: 'closeVote', round: 1, category: 1, playerId: 'bia' });
 });
 
-test('pausa: o anfitrião para o relógio e dá play, mesmo com votação aberta', async () => {
+test('conferência: votação concluída mostra o resultado e libera o anfitrião', () => {
+  const closed = { ...contest, closed: true, waitingFor: [] };
+  setup(review([answer({ contest: { ...closed, inFavor: 2 } }), answer({ playerId: 'bia', name: 'Bia', status: 'annulled', points: 0, contest: { ...closed, against: 2, inFavor: 1 } })]));
+  const mine = screen.getByRole('group', { name: 'Votação sobre sua resposta' });
+  expect(mine).toHaveTextContent('Votação concluída: a palavra vale');
+  expect(screen.queryByText('Sua palavra está em votação')).toBeNull();
+  const theirs = screen.getByRole('group', { name: 'Votação sobre a resposta de Bia' });
+  expect(theirs).toHaveTextContent('Votação concluída: palavra anulada1 vale · 2 não vale');
+  expect(within(theirs).queryByRole('button')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled();
+});
+
+test('só o anfitrião encerra a votação', () => {
+  setup(review([answer({ contest })], true), { playerId: 'bia' });
+  expect(screen.queryByRole('button', { name: /Encerrar votação/ })).toBeNull();
+});
+
+test('pausa: o anfitrião para o relógio e dá play só depois das votações', async () => {
   const { props, update } = setup(review([answer({ contest })]));
   await userEvent.click(screen.getByRole('button', { name: 'Pausar' }));
   expect(props.send).toHaveBeenLastCalledWith({ type: 'pause', stepId: 2 });
   update({ ...review([answer({ contest })], true), paused: true, deadline: null });
   expect(screen.queryByRole('timer')).toBeNull();
   expect(screen.getByText(/Conferência pausada/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Esperando os votos' })).toBeDisabled();
+  update({ ...review([answer({ contest: { ...contest, closed: true, waitingFor: [] } })]), paused: true, deadline: null });
   await userEvent.click(screen.getByRole('button', { name: /Play/ }));
   expect(props.send).toHaveBeenLastCalledWith({ type: 'next', stepId: 2 });
 });

@@ -88,6 +88,7 @@ function TopBar({ view, now, inviteCode, onOpenScores }: { view: StopView; now()
       )}
       {view.deadline !== null && <Timer key={view.stepId} deadline={view.deadline} totalSeconds={totalSeconds} now={now} />}
       {view.paused && <p className="stop__paused">Pausado</p>}
+      {!view.paused && view.review?.voting && <p className="stop__paused">Em votação</p>}
       <TopActions inviteCode={inviteCode} onOpenScores={onOpenScores} />
     </header>
   );

@@ -269,6 +269,24 @@ html:has(.stop) {
   font-size: 0.9rem;
 }
 
+.contest__waiting {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contest__waiting .button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.contest__waiting p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .contest__mine {
   font-weight: 700;
 }

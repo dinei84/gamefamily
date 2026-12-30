@@ -69,17 +69,17 @@ describe('contagem dos votos', () => {
     [15, 8],
   ])('com %i votantes, anula a partir de %i contra', (voters, needed) => {
     expect(tally(votes(needed - 1), ids(voters)).annulled).toBe(false);
-    expect(tally(votes(needed), ids(voters))).toMatchObject({ annulled: true, needed, open: false });
+    expect(tally(votes(needed), ids(voters))).toMatchObject({ annulled: true, needed, open: needed < voters });
   });
 
-  it('empate mantém a palavra, e a votação fecha quando não dá mais para mudar', () => {
+  it('empate mantém a palavra, e a votação só fecha quando todos votam', () => {
     expect(tally(votes(1, 1), ids(2))).toMatchObject({ annulled: false, open: false });
     expect(tally(votes(1), ids(2))).toMatchObject({ annulled: false, open: true });
-    expect(tally(votes(1, 2), ids(4))).toMatchObject({ annulled: false, open: false });
+    expect(tally(votes(1, 2), ids(4))).toMatchObject({ annulled: false, open: true });
   });
 
   it('voto de quem não está mais entre os votantes não pesa', () => {
-    expect(tally(votes(2), ['v0', 'x', 'y'])).toMatchObject({ against: 1, annulled: false });
+    expect(tally(votes(2), ['v0', 'x', 'y'])).toMatchObject({ against: 1, annulled: false, open: true });
     expect(tally(votes(2), [])).toMatchObject({ annulled: false, open: false });
   });
 });
@@ -152,16 +152,21 @@ describe('contestação', () => {
     return game;
   };
 
-  it('a maioria dos outros anula e os pontos se ajustam na hora', () => {
+  it('termina quando todos votam: só aí anula, ajusta os pontos e trava', () => {
     const game = four();
     expect(game.view().review!.answers.map(({ points }) => points)).toEqual([10, 10, 5, 5]);
     expect(game.vote('ana', 'bia')).toEqual(VIEW);
-    expect(game.answer('bia')).toMatchObject({ status: 'valid', contest: { against: 1, inFavor: 0, needed: 2, voters: 3, myVote: false } });
+    expect(game.answer('bia')).toMatchObject({ status: 'valid', contest: { against: 1, inFavor: 0, needed: 2, voters: 3, myVote: false, closed: false, waitingFor: ['CAIO', 'DUDA'] } });
     expect(game.answer('bia', 'caio').contest!.myVote).toBeNull();
     game.vote('caio', 'bia');
-    expect(game.answer('bia')).toMatchObject({ status: 'annulled', points: 0 });
+    expect(game.answer('bia')).toMatchObject({ status: 'valid', points: 10, contest: { closed: false, waitingFor: ['DUDA'] } });
     game.vote('caio', 'bia', true);
-    expect(game.answer('bia')).toMatchObject({ status: 'valid', points: 10 });
+    game.vote('caio', 'bia');
+    game.vote('duda', 'bia', true);
+    expect(game.answer('bia')).toMatchObject({ status: 'annulled', points: 0, contest: { against: 2, inFavor: 1, closed: true, waitingFor: [] } });
+    expect(game.vote('caio', 'bia', true)).toEqual([]);
+    game.send({ type: 'connection', playerId: 'caio', connected: false });
+    expect(game.answer('bia').status).toBe('annulled');
   });
 
   it('ninguém vota na própria palavra, nem contesta vazia, errada ou de outra categoria', () => {
@@ -182,18 +187,26 @@ describe('contestação', () => {
     game.send({ type: 'connection', playerId: 'caio', connected: false });
     expect(game.answer('bia')).toMatchObject({ status: 'valid', contest: { needed: 2, voters: 2 } });
     game.send({ type: 'leave', playerId: 'duda' });
-    expect(game.answer('bia')).toMatchObject({ status: 'annulled', contest: { needed: 1, voters: 1 } });
+    expect(game.answer('bia')).toMatchObject({ status: 'annulled', contest: { needed: 1, voters: 1, closed: true } });
+    expect(game.view().deadline).not.toBeNull();
   });
 
-  it('contestar no fim garante 15 s, e o anfitrião espera a votação', () => {
+  it('o relógio espera a votação e volta com pelo menos 8 s; ninguém avança antes', () => {
     const game = four();
     game.wait(19_000);
     game.vote('ana', 'bia');
-    expect(game.view().deadline).toBe(game.now + 15_000);
+    expect(game.view().deadline).toBeNull();
+    game.wait(10 * 60_000);
     expect(game.view().review!.voting).toBe(true);
     expect(game.next()).toEqual([]);
     game.vote('caio', 'bia', true);
+    game.vote('ana', 'caio');
     game.vote('duda', 'bia', true);
+    expect(game.view()).toMatchObject({ deadline: null, review: { category: 0, voting: true } });
+    expect(game.next()).toEqual([]);
+    game.vote('bia', 'caio', true);
+    game.vote('duda', 'caio', true);
+    expect(game.view().deadline).toBe(game.now + 8000);
     expect(game.next(false)).toEqual([]);
     expect(game.next()).toEqual(VIEW);
     expect(game.view().review).toMatchObject({ category: 1, voting: false });
@@ -211,9 +224,9 @@ describe('contestação', () => {
     game.wait(10 * 60_000);
     game.vote('ana', 'bia');
     game.vote('caio', 'bia');
-    game.vote('ana', 'duda');
-    expect(game.view().review!.voting).toBe(true);
-    expect(game.view().paused).toBe(true);
+    expect(game.next()).toEqual([]);
+    game.vote('duda', 'bia');
+    expect(game.view()).toMatchObject({ paused: true, deadline: null, review: { voting: false } });
     expect(game.next(false)).toEqual([]);
     expect(game.next()).toEqual(VIEW);
     expect(game.view()).toMatchObject({ paused: false, deadline: game.now + 20_000, review: { category: 1 } });
@@ -226,9 +239,17 @@ describe('contestação', () => {
     expect(game.act('ana', { type: 'pause', stepId: game.view().stepId }, true)).toEqual([]);
   });
 
-  it('votação sem votos suficientes até o prazo mantém a palavra', () => {
+  it('o anfitrião encerra a votação de quem não vota; voto que faltou favorece a palavra', () => {
     const game = four();
     game.vote('ana', 'bia');
+    const close = { type: 'closeVote', round: 1, category: 0, playerId: 'bia' } as const;
+    expect(game.act('caio', close)).toEqual([]);
+    expect(game.act('ana', { ...close, playerId: 'caio' }, true)).toEqual([]);
+    expect(game.act('ana', close, true)).toEqual(VIEW);
+    expect(game.act('ana', close, true)).toEqual([]);
+    expect(game.answer('bia')).toMatchObject({ status: 'valid', contest: { closed: true, waitingFor: [] } });
+    // A contestação não gastou o tempo da conferência.
+    expect(game.view().deadline).toBe(game.now + 20_000);
     game.wait(20_000);
     expect(game.view().scores[1]!.score).toBe(10);
   });
