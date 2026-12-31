@@ -17,7 +17,7 @@ Abra uma sala, chame a família e escolha os jogos lá dentro, um depois do outr
 
 Quando aparecer o QR code, aponte a câmera do celular para ele. O celular precisa estar **no mesmo Wi-Fi** do computador. Para encerrar, pressione Ctrl+C ou feche a janela.
 
-Em **Histórico e recordes**, na página inicial, ficam as últimas partidas, quem mais venceu e a maior pontuação de cada jogo. Sem um banco configurado, **tudo some quando o GameFamily é fechado**. Para guardar, veja [Guardar o histórico](#guardar-o-histórico).
+Em **Histórico e recordes**, na página inicial e no fim de cada partida, ficam as últimas partidas, quem mais venceu e a maior pontuação de cada jogo. Sem um banco configurado, **tudo some quando o GameFamily é fechado**. Para guardar, veja [Guardar o histórico](#guardar-o-histórico).
 
 ### O sistema bloqueou o arquivo
 

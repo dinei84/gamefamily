@@ -90,7 +90,7 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - Com `DATABASE_URL` (ambiente ou `.env` na raiz), usa Postgres; sem, memória. As tabelas `matches` e `match_players` são criadas no início. O servidor espera até 15 s pelo banco e, se ele não responder, não abre.
 - Banco fora do ar durante o jogo não interrompe a partida: o resultado se perde e o erro vai para o console.
 - `persistence/winners.ts` decide quem venceu, igual para os dois bancos. No Postgres a decisão é gravada junto com `name_key`, a chave que junta as grafias do mesmo nome.
-- `GET /api/history` alimenta a tela `/historico`: últimas 30 partidas e um resumo por pessoa e jogo, sem códigos de sala nem ids de jogadores.
+- `GET /api/history` alimenta a tela `/historico`: últimas 30 partidas e um resumo por pessoa e jogo, sem códigos de sala nem ids de jogadores. No fim da partida, `games/common/Finished.tsx` abre a mesma tela por cima do pódio, sem sair da sala.
 - As palavras continuam no código (`persistence/seed`), mesmo com Postgres.
 
 **Outro banco:** implemente `Persistence`, crie-o em `persistence/index.ts` e rode a suíte de contrato contra ele.
