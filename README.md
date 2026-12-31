@@ -138,7 +138,7 @@ Para 2 ou mais pessoas. Joga um de cada vez, então com mais de 6 a espera fica 
 3. **Não formou:** as cartas ficam 2 segundos à vista, desviram, e a vez passa.
 4. **Fim:** quando saem todos os pares, vence quem achou mais. Empate divide a vitória.
 
-- O anfitrião escolhe as figuras (**Games**, **Diversos** ou **Sortido**, que mistura tudo), 6, 10, 15 ou 20 pares e o tempo (10, 20 ou 30 segundos). As figuras são sorteadas a cada partida.
+- O anfitrião escolhe as figuras (**Games**, **Diversos**, **Comidas** ou **Sortido**, que mistura tudo), 6, 10, 15 ou 20 pares e o tempo (10, 20 ou 30 segundos). As figuras são sorteadas a cada partida.
 - Quem sai perde a vez, mas os pares continuam valendo, e quem volta com o mesmo nome os retoma. Quem chega no meio entra no fim da ordem.
 - Em telas deitadas as cartas se arrumam em outras fileiras: a mesa é a mesma, mas a posição na tela pode mudar.
 

@@ -7,7 +7,7 @@ export const MEMORIA_ID = 'memoria';
 /** Pares da maior mesa; toda categoria precisa de pelo menos tantas figuras. */
 export const MAX_PAIRS = 20;
 
-/** Cada figura é uma imagem de mesmo nome em `apps/web/src/games/memoria/cards`, em qualquer subpasta. */
+/** Cada figura é uma imagem de mesmo nome em `apps/web/src/games/memoria/cards`, em qualquer subpasta. A mesma pode estar em duas categorias. */
 export const MEMORIA_FIGURES = {
   Games: [
     'fliperama',
@@ -53,15 +53,37 @@ export const MEMORIA_FIGURES = {
     'osso',
     'televisao',
   ],
+  Comidas: [
+    'maca',
+    'pizza',
+    'melancia',
+    'panqueca',
+    'cachorroquente',
+    'pipoca',
+    'pretzel',
+    'ovo',
+    'leite',
+    'chocolate',
+    'hamburguer',
+    'batata',
+    'rosquinha',
+    'lamen',
+    'bolo',
+    'taco',
+    'refrigerante',
+    'sushi',
+    'sorvete',
+    'coxa',
+  ],
 } as const;
 export type MemoriaTheme = keyof typeof MEMORIA_FIGURES;
 export type MemoriaFigure = (typeof MEMORIA_FIGURES)[MemoriaTheme][number];
 
 export const MEMORIA_THEMES = Object.keys(MEMORIA_FIGURES) as [MemoriaTheme, ...MemoriaTheme[]];
 
-/** As figuras que podem sair na mesa; Sortido mistura todas as categorias. */
+/** As figuras que podem sair na mesa; Sortido mistura todas as categorias, sem repetir. */
 export const memoriaFiguresOf = (theme: MemoriaTheme | typeof ANY_THEME): readonly MemoriaFigure[] =>
-  theme === ANY_THEME ? MEMORIA_THEMES.flatMap((each): readonly MemoriaFigure[] => MEMORIA_FIGURES[each]) : MEMORIA_FIGURES[theme];
+  theme === ANY_THEME ? [...new Set(MEMORIA_THEMES.flatMap((each): readonly MemoriaFigure[] => MEMORIA_FIGURES[each]))] : MEMORIA_FIGURES[theme];
 
 export const memoriaSettingsSchema = z.object({
   theme: z.enum([ANY_THEME, ...MEMORIA_THEMES]).default(ANY_THEME),

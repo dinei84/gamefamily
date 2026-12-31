@@ -107,7 +107,7 @@ describe('Memória', () => {
     for (const bad of [{ theme: 'x' }, { pairs: 7 }, { turnSeconds: 5 }]) expect(accepts(memoriaSettingsSchema, bad)).toBe(false);
   });
 
-  it('toda categoria enche a maior mesa, e nenhuma figura está em duas', () => {
+  it('toda categoria enche a maior mesa, e o Sortido não repete figura', () => {
     for (const theme of MEMORIA_THEMES) expect(memoriaFiguresOf(theme).length, theme).toBeGreaterThanOrEqual(MAX_PAIRS);
     const all = memoriaFiguresOf('Sortido');
     expect(new Set(all).size).toBe(all.length);

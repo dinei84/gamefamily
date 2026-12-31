@@ -75,7 +75,7 @@ describe('mesa', () => {
     for (const figure of figures) expect(figures.filter((other) => other === figure)).toHaveLength(2);
   });
 
-  it.each(['Games', 'Diversos', 'Sortido'] as const)('com %s, só saem figuras da categoria', (theme) => {
+  it.each(['Games', 'Diversos', 'Comidas', 'Sortido'] as const)('com %s, só saem figuras da categoria', (theme) => {
     const { figures } = new Game(['ana', 'bia'], { pairs: 20, theme });
     expect(memoriaFiguresOf(theme)).toEqual(expect.arrayContaining(figures));
   });

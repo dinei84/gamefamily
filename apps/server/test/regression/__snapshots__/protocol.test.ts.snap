@@ -370,6 +370,7 @@ exports[`esquemas de entrada não mudaram 1`] = `
           "Sortido",
           "Games",
           "Diversos",
+          "Comidas",
         ],
         "type": "string",
       },
