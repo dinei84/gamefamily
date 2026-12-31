@@ -1,4 +1,4 @@
-import type { ImpostorAction, PlayerSession, RabiscoAction, RabiscoStream, RabiscoView, Result, RoomView, StopAction } from '@gamefamily/shared';
+import type { ImpostorAction, PlayerSession, RabiscoAction, RabiscoStream, RabiscoView, Result, RoomView, SemfioAction, StopAction } from '@gamefamily/shared';
 import { io, type Socket } from 'socket.io-client';
 import { buildApp, type AppOptions } from '../../src/app';
 import { seededRandom, testPersistence } from './fixtures';
@@ -72,7 +72,7 @@ export class TestClient {
     return this.session;
   }
 
-  act(action: RabiscoAction | StopAction | ImpostorAction): void {
+  act(action: RabiscoAction | StopAction | ImpostorAction | SemfioAction): void {
     this.socket.emit('game:action', action);
   }
 

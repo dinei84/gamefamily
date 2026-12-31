@@ -27,12 +27,3 @@ export function isRightGuess(guess: string, word: string, bank: string[]): boole
   if (isSameWord(guess, word, { typos: false })) return true;
   return isSameWord(guess, word, { typos: true }) && !bank.some((other) => isSameWord(guess, other, { typos: false }));
 }
-
-export function shuffle<T>(items: T[], random: () => number): T[] {
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
-  }
-  return shuffled;
-}

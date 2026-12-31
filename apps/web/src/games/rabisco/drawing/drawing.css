@@ -1,0 +1,87 @@
+/* Folha e materiais, usados por todo jogo em que se desenha. Quem usa define --board. */
+/* ---------- Folha ---------- */
+.board-area {
+  display: grid;
+  grid-area: board;
+  place-items: center;
+}
+
+.board {
+  position: relative;
+  width: var(--board);
+  height: var(--board);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(35 42 69 / 0.3);
+}
+
+.board canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board--drawing canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* ---------- Estojo ---------- */
+.tools {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.tool {
+  display: grid;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  place-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tool[aria-pressed='true'] {
+  background: #fff;
+}
+
+.tool.is-asking {
+  color: #fff;
+  background: var(--red);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tool:focus-visible {
+  outline-offset: -3px;
+}
+
+.tool__dot {
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.tool--crayon {
+  align-items: end;
+  overflow: hidden;
+}
+
+.tool--crayon svg {
+  width: 26px;
+  height: 44px;
+  transform: translateY(14px);
+  transition: transform 0.15s;
+}
+
+.tool--crayon[aria-pressed='true'] svg {
+  transform: translateY(4px);
+}

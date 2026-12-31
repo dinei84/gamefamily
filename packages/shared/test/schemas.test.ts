@@ -9,6 +9,8 @@ import {
   MAX_POINTS_PER_OP,
   rabiscoActionSchema,
   rabiscoSettingsSchema,
+  semfioActionSchema,
+  semfioSettingsSchema,
   startsWithLetter,
   stopActionSchema,
   stopSettingsSchema,
@@ -78,6 +80,19 @@ describe('Impostor', () => {
     const guess = (text: string) => ({ type: 'guess', stepId: 1, text });
     expect(accepts(impostorActionSchema, guess('gato'))).toBe(true);
     for (const bad of ['  ', 'x'.repeat(61)]) expect(accepts(impostorActionSchema, guess(bad))).toBe(false);
+  });
+});
+
+describe('Desenho sem fio', () => {
+  it('configuração tem padrões e recusa valores fora da lista', () => {
+    expect(semfioSettingsSchema.parse({})).toEqual({ drawSeconds: 90, rounds: 1 });
+    for (const bad of [{ rounds: 4 }, { rounds: 0 }, { drawSeconds: 30 }]) expect(accepts(semfioSettingsSchema, bad)).toBe(false);
+  });
+
+  it('frase tem limite, mas pode ser apagada', () => {
+    const write = (text: string) => ({ type: 'write', stepId: 1, text });
+    expect(accepts(semfioActionSchema, write(''))).toBe(true);
+    expect(accepts(semfioActionSchema, write('x'.repeat(81)))).toBe(false);
   });
 });
 

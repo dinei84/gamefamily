@@ -1,6 +1,6 @@
 # GameFamily
 
-Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem três: o **Rabisco**, em que um desenha e os outros adivinham; o **Stop**, a adedonha de sempre sem papel nem caneta; e o **Impostor**, em que todos sabem a palavra, menos um.
+Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem quatro: o **Rabisco**, em que um desenha e os outros adivinham; o **Stop**, a adedonha de sempre sem papel nem caneta; o **Impostor**, em que todos sabem a palavra, menos um; e o **Desenho sem fio**, o telefone sem fio com desenhos.
 
 ## Começar
 
@@ -99,6 +99,20 @@ Para 3 ou mais pessoas, melhor com 5, todas perto umas das outras: as dicas são
 O impostor é sorteado a cada rodada e pode se repetir. Se ele sair da sala antes do fim da votação, a rodada recomeça com outra palavra. Quem chega no meio joga a partir da próxima.
 
 O anfitrião escolhe o tema, as rodadas (3, 5 ou 8) e as voltas de dicas (1 ou 2). As palavras são as fáceis e médias do Rabisco.
+
+## Como se joga o Desenho sem fio
+
+Para 3 ou mais pessoas, melhor com 5. Todos escrevem e desenham ao mesmo tempo, e ninguém precisa saber desenhar.
+
+1. **Frase:** cada um abre um caderno com uma frase, em até 60 segundos. Sem ideia, toque em **Sortear**.
+2. **Desenho e descrição:** os cadernos passam adiante. Um desenha a frase (60, 90 ou 120 segundos), o próximo descreve só o desenho (45 segundos), e assim por diante, até todos passarem por todos os cadernos (no máximo 8 páginas). Você só vê a página anterior.
+3. **Apresentação:** os cadernos se abrem um por vez, na mesma página em todos os celulares. O anfitrião passa as páginas, sem relógio.
+4. **Voto:** no fim de cada caderno, cada um vota na página de que mais gostou, menos nas próprias. **Cada voto vale 10 pontos** para quem a fez.
+
+- Cada etapa termina quando todos tocam em **Pronto** ou o tempo acaba, e vale o que estiver feito. Frase que faltar é sorteada; desenho que faltar vira "Invente o que era!".
+- Frase sorteada e folha em branco não recebem votos.
+- O jogo não espera quem está sem conexão. Quem chega no meio vê a apresentação, vota e joga a partir da próxima rodada.
+- O anfitrião escolhe o tempo de desenho e as rodadas (1 a 3). Com 6 pessoas, uma rodada tem até 7 minutos de criação.
 
 ## Para desenvolvedores
 

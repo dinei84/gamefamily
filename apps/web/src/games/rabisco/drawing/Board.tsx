@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { DrawingController } from './controller';
 import { useDrawInput, type Tool } from './useDrawInput';
+import './drawing.css';
 
 interface Props {
   controller: DrawingController;

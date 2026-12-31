@@ -1,0 +1,296 @@
+/* Ocupa a área visível: com o teclado aberto, o desenho encolhe e o campo continua à mão. */
+.semfio {
+  --card-semfio: #a8d4f0;
+  position: fixed;
+  top: var(--visible-top, 0);
+  right: 0;
+  left: 0;
+  display: flex;
+  height: var(--visible-height, 100dvh);
+  flex-direction: column;
+  gap: 6px;
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: var(--card-semfio);
+  container: semfio / size;
+}
+
+html:has(.semfio) {
+  background: #a8d4f0;
+}
+
+.semfio > * {
+  width: min(100%, 640px);
+  flex: none;
+  margin-inline: auto;
+}
+
+.semfio__status {
+  flex: 1;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* A folha é o maior quadrado que cabe no espaço que sobra. */
+.semfio__fit {
+  min-height: 0;
+  flex: 1;
+  container-type: size;
+}
+
+.semfio__fit > .board-area {
+  --board: min(100cqw, 100cqh);
+  height: 100%;
+}
+
+.semfio__drawing,
+.semfio__writing,
+.semfio__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.semfio__body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.semfio__body > * {
+  flex: none;
+}
+
+.semfio__body--center {
+  justify-content: center;
+  text-align: center;
+}
+
+/* ---------- Criar ---------- */
+.semfio__phrase {
+  flex: none;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.semfio__phrase small {
+  color: var(--ink);
+}
+
+.semfio__side {
+  display: grid;
+  flex: none;
+  gap: 6px;
+}
+
+.semfio__writing > :not(.semfio__fit) {
+  flex: none;
+}
+
+.semfio__writing textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 400;
+  resize: none;
+}
+
+.semfio__blank,
+.semfio__mine {
+  padding: 18px 14px;
+  border-radius: 6px;
+  background: #fff;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.semfio__warning {
+  font-weight: 700;
+  text-align: center;
+}
+
+.semfio__done {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.semfio__waiting {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.semfio__controls {
+  display: flex;
+  gap: 8px;
+}
+
+.semfio__controls .button:last-child {
+  flex: 1;
+}
+
+.semfio__body .semfio__controls {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-top: 6px;
+  background: var(--card-semfio);
+}
+
+.semfio__controls--stack {
+  flex-direction: column;
+}
+
+/* ---------- Apresentar ---------- */
+.semfio__title {
+  overflow-wrap: anywhere;
+}
+
+.semfio__title small {
+  display: block;
+  color: var(--ink);
+}
+
+.before {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.5);
+}
+
+.before .page__text {
+  padding: 0;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.before .page__empty {
+  padding: 0;
+}
+
+.before .page__sketch {
+  --board: 84px;
+}
+
+.page {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+  animation: page-in 0.35s ease-out;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(1deg);
+  }
+}
+
+.page h2 {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.page__text {
+  padding: 22px 6px;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.page__empty {
+  padding: 22px 6px;
+  color: var(--ink-soft);
+}
+
+.page__sketch {
+  --board: min(calc(100cqw - 36px), 604px, max(180px, calc(100cqh - 330px)));
+}
+
+/* ---------- Votar ---------- */
+.pages {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.pages .page {
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  border: 3px solid transparent;
+  animation: none;
+}
+
+.pages .page__text {
+  padding: 8px 0;
+  font-size: 1.1rem;
+}
+
+.pages .page__sketch {
+  --board: 130px;
+}
+
+.page__credit {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.pages .page--votable {
+  border-color: var(--ink);
+}
+
+.pages .page--votable[aria-pressed='true'] {
+  border-color: var(--red);
+  background: #ffe3df;
+}
+
+.pages__best .page {
+  border-color: var(--green);
+}
+
+.page__votes {
+  color: var(--green);
+}
+
+/* ---------- Mais larga que alta: folha à esquerda, materiais ao lado ---------- */
+@container semfio (min-width: 480px) and (min-aspect-ratio: 5/4) {
+  .semfio__drawing,
+  .semfio__writing:has(.semfio__fit) {
+    display: grid;
+    width: min(100%, 1100px);
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(230px, 360px);
+    column-gap: 16px;
+  }
+
+  .semfio__fit {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+
+  .semfio__drawing > :not(.semfio__fit),
+  .semfio__writing:has(.semfio__fit) > :not(.semfio__fit) {
+    grid-column: 2;
+  }
+
+  .semfio .tools {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  }
+}

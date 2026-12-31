@@ -53,6 +53,16 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - Quem está sem conexão perde a vez de falar e não é esperado; com todos fora do ar, o jogo espera.
 - O palpite final aceita erro de digitação (1 letra, ou 1 a cada 5), a não ser que forme outra palavra do banco.
 
+## Regras do Desenho sem fio
+
+- Rodada: **criação** (`phrase` 60 s, depois `drawing` e `describing` alternados) → para cada caderno, **apresentação** (`showing`, uma página por `next`), **votação** (`voting`) e **resultado** (`tally`). Da apresentação em diante não há prazo.
+- A roda (`seats`) é sorteada por rodada e não muda: o caderno `i`, na página `p`, está com `seats[(i + p) % n]`. Quem sai mantém o lugar, com páginas em branco. São `min(8, n)` páginas.
+- Cada tecla envia `write` e cada traço envia `draw`: no fim do prazo o servidor já tem tudo. Só `ready` reenvia a visão.
+- Os traços nunca vão na visão, que leva só uma chave (`drawingKey`). Eles chegam pelo evento `page`, antes da visão que os mostra, e só a quem pode vê-los; `syncFor` os repete na reconexão.
+- Votam os conectados que tenham página votável no caderno. Se ninguém tiver, vai direto ao resultado.
+- Com menos de 3 na criação a partida termina; na apresentação, bastam 2.
+- Folha e estojo são os do Rabisco (`rabisco/drawing/`, `Toolbar`).
+
 ## Salas e reconexão
 
 - A sala nasce sem jogo (`gameId: null`). Fora de partida, o anfitrião escolhe e troca o jogo com `room:configure`; sem `settings`, voltam as últimas regras usadas nele.

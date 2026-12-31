@@ -12,9 +12,10 @@ import {
   type ImpostorView,
 } from '@gamefamily/shared';
 import type { GameContext, GameEffect, GameEvent, GamePlayer, GameSession } from '../../core/game';
+import { shuffle } from '../../core/random';
 import type { Word } from '../../persistence/types';
 import { pickRandom } from '../rabisco/word-deck';
-import { isRightGuess, mostVoted, pointsFor, shuffle, type Ballot } from './rules';
+import { isRightGuess, mostVoted, pointsFor, type Ballot } from './rules';
 
 const VIEW: GameEffect[] = [{ type: 'view' }];
 const NOTHING: GameEffect[] = [];

@@ -1,6 +1,7 @@
 import { COLORS, WIDTHS } from '@gamefamily/shared';
 import { EraserIcon, TrashIcon, UndoIcon } from '../../platform/icons';
 import { ConfirmButton } from '../../platform/ui';
+import './drawing/drawing.css';
 import type { Tool } from './drawing/useDrawInput';
 import { COLOR_LABELS, WIDTH_LABELS } from './labels';
 
