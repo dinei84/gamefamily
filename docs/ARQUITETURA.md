@@ -63,6 +63,14 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - Com menos de 3 na criação a partida termina; na apresentação, bastam 2.
 - Folha e estojo são os do Rabisco (`rabisco/drawing/`, `Toolbar`).
 
+## Regras da Memória
+
+- `turn` (tempo configurável por tentativa) → par: nova tentativa da mesma pessoa; erro: `reveal` (2 s) e vez do próximo. O último par também passa por `reveal` antes do fim. `stepId` muda a cada tentativa.
+- A visão é igual para todos, e carta fechada vai com `figure: null`. O aparelho baixa as 20 imagens no início, para o tráfego não contar o que há na mesa.
+- `players` fica na ordem de jogar. Quem sai é marcado com `gone` e continua na lista, para guardar os pares e a posição; volta a jogar se entrar com o mesmo nome.
+- Quem cai na própria vez tem até o fim do prazo para voltar; depois é pulado enquanto estiver sem conexão. Com todos fora do ar não há prazo.
+- Nova figura: um `.webp` de 174 x 188 em `memoria/cards`, o nome em `MEMORIA_FIGURES` e em `FIGURE_NAMES`.
+
 ## Salas e reconexão
 
 - A sala nasce sem jogo (`gameId: null`). Fora de partida, o anfitrião escolhe e troca o jogo com `room:configure`; sem `settings`, voltam as últimas regras usadas nele.

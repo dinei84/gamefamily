@@ -1,6 +1,6 @@
 # GameFamily
 
-Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem quatro: o **Rabisco**, em que um desenha e os outros adivinham; o **Stop**, a adedonha de sempre sem papel nem caneta; o **Impostor**, em que todos sabem a palavra, menos um; e o **Desenho sem fio**, o telefone sem fio com desenhos.
+Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem cinco: o **Rabisco**, em que um desenha e os outros adivinham; o **Stop**, a adedonha de sempre sem papel nem caneta; o **Impostor**, em que todos sabem a palavra, menos um; o **Desenho sem fio**, o telefone sem fio com desenhos; e a **Memória**, o jogo de achar os pares.
 
 ## Começar
 
@@ -128,6 +128,19 @@ Para 3 ou mais pessoas, melhor com 5. Todos escrevem e desenham ao mesmo tempo, 
 - Frase sorteada e folha em branco não recebem votos.
 - O jogo não espera quem está sem conexão. Quem chega no meio vê a apresentação, vota e joga a partir da próxima rodada.
 - O anfitrião escolhe o tempo de desenho e as rodadas (1 a 3). Com 6 pessoas, uma rodada tem até 7 minutos de criação.
+
+## Como se joga a Memória
+
+Para 2 ou mais pessoas. Joga um de cada vez, então com mais de 6 a espera fica longa.
+
+1. **Vez:** vire duas cartas em até 20 segundos. Todos veem a mesma mesa e as mesmas cartas.
+2. **Formou par:** vale 1 ponto, o par fica aberto com o seu nome, e você joga de novo.
+3. **Não formou:** as cartas ficam 2 segundos à vista, desviram, e a vez passa.
+4. **Fim:** quando saem todos os pares, vence quem achou mais. Empate divide a vitória.
+
+- O anfitrião escolhe 6, 10, 15 ou 20 pares e o tempo (10, 20 ou 30 segundos). As figuras são sorteadas a cada partida.
+- Quem sai perde a vez, mas os pares continuam valendo, e quem volta com o mesmo nome os retoma. Quem chega no meio entra no fim da ordem.
+- Em telas deitadas as cartas se arrumam em outras fileiras: a mesa é a mesma, mas a posição na tela pode mudar.
 
 ## Para desenvolvedores
 

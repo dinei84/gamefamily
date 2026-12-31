@@ -311,6 +311,79 @@ exports[`esquemas de entrada não mudaram 1`] = `
     ],
     "type": "object",
   },
+  "memoriaActionSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "properties": {
+          "card": {
+            "maximum": 39,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "stepId": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "flip",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "stepId",
+          "card",
+        ],
+        "type": "object",
+      },
+    ],
+  },
+  "memoriaSettingsSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "pairs": {
+        "anyOf": [
+          {
+            "const": 6,
+            "type": "number",
+          },
+          {
+            "const": 10,
+            "type": "number",
+          },
+          {
+            "const": 15,
+            "type": "number",
+          },
+          {
+            "const": 20,
+            "type": "number",
+          },
+        ],
+        "default": 10,
+      },
+      "turnSeconds": {
+        "anyOf": [
+          {
+            "const": 10,
+            "type": "number",
+          },
+          {
+            "const": 20,
+            "type": "number",
+          },
+          {
+            "const": 30,
+            "type": "number",
+          },
+        ],
+        "default": 20,
+      },
+    },
+    "type": "object",
+  },
   "rabiscoActionSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "oneOf": [

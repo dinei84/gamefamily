@@ -6,6 +6,8 @@ import {
   drawOpSchema,
   joinRoomSchema,
   MAX_BATCH_OPS,
+  memoriaActionSchema,
+  memoriaSettingsSchema,
   MAX_POINTS_PER_OP,
   rabiscoActionSchema,
   rabiscoSettingsSchema,
@@ -93,6 +95,19 @@ describe('Desenho sem fio', () => {
     const write = (text: string) => ({ type: 'write', stepId: 1, text });
     expect(accepts(semfioActionSchema, write(''))).toBe(true);
     expect(accepts(semfioActionSchema, write('x'.repeat(81)))).toBe(false);
+  });
+});
+
+describe('Memória', () => {
+  it('configuração tem padrões e recusa valores fora da lista', () => {
+    expect(memoriaSettingsSchema.parse({})).toEqual({ pairs: 10, turnSeconds: 20 });
+    for (const bad of [{ pairs: 7 }, { turnSeconds: 5 }]) expect(accepts(memoriaSettingsSchema, bad)).toBe(false);
+  });
+
+  it('só aceita posições que existem na maior mesa', () => {
+    const flip = (card: number) => ({ type: 'flip', stepId: 1, card });
+    for (const good of [0, 39]) expect(accepts(memoriaActionSchema, flip(good))).toBe(true);
+    for (const bad of [-1, 40, 1.5]) expect(accepts(memoriaActionSchema, flip(bad))).toBe(false);
   });
 });
 

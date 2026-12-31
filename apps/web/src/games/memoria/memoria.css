@@ -1,0 +1,227 @@
+/* A mesa inteira cabe na tela, sem rolar: rolar atrapalha lembrar onde cada carta está. */
+.memoria {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  gap: 6px;
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+
+html:has(.memoria) {
+  background: #a8cdf0;
+}
+
+.memoria > * {
+  width: 100%;
+  flex: none;
+}
+
+.memoria > :not(.table) {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.memoria__pause {
+  flex: 1;
+}
+
+/* Altura fixa: a mesa não pode mudar de tamanho entre uma vez e outra. */
+.memoria__status {
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+}
+
+.memoria__status > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memoria__status h1 {
+  font-size: 1.35rem;
+}
+
+.memoria__status p {
+  font-size: 0.9rem;
+}
+
+.memoria__status--mine {
+  color: #fff;
+  background: var(--wax) var(--blue);
+}
+
+.memoria .live [aria-current] {
+  color: #fff;
+  background: var(--blue);
+}
+
+/* ---------- Mesa ---------- */
+.table {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  container-type: size;
+  place-items: center;
+}
+
+.table__cards {
+  --gap: 5px;
+  /* A maior carta que cabe nos dois sentidos; 174 x 188 é o tamanho das figuras. */
+  --card: min((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols), (100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows) * 174 / 188, 174px);
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(var(--cols), var(--card));
+}
+
+.table__cards--6 {
+  --cols: 3;
+  --rows: 4;
+}
+
+.table__cards--10 {
+  --cols: 4;
+  --rows: 5;
+}
+
+.table__cards--15 {
+  --cols: 5;
+  --rows: 6;
+}
+
+.table__cards--20 {
+  --cols: 5;
+  --rows: 8;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .table__cards--6 {
+    --cols: 4;
+    --rows: 3;
+  }
+
+  .table__cards--10 {
+    --cols: 5;
+    --rows: 4;
+  }
+
+  .table__cards--15 {
+    --cols: 6;
+    --rows: 5;
+  }
+
+  .table__cards--20 {
+    --cols: 8;
+    --rows: 5;
+  }
+}
+
+/* Celular deitado. */
+@container (min-aspect-ratio: 5/2) {
+  .table__cards--6 {
+    --cols: 6;
+    --rows: 2;
+  }
+
+  .table__cards--10 {
+    --cols: 10;
+    --rows: 2;
+  }
+
+  .table__cards--15 {
+    --cols: 10;
+    --rows: 3;
+  }
+
+  .table__cards--20 {
+    --cols: 10;
+    --rows: 4;
+  }
+}
+
+/* ---------- Carta ---------- */
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  aspect-ratio: 174 / 188;
+  border-radius: 9%;
+  background: transparent;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+
+.card[aria-disabled='true'] {
+  cursor: default;
+}
+
+.card:active:not([aria-disabled='true']) {
+  transform: scale(0.94);
+}
+
+.card__face,
+.card__back {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  animation: card-turn 0.22s ease-out;
+}
+
+.card__back {
+  border: 2px solid var(--ink);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #fff;
+  color: #fff;
+  background: var(--wax) var(--pink);
+  font-family: var(--font-hand);
+  font-size: calc(var(--card) * 0.45);
+  font-weight: 700;
+  line-height: 1;
+  place-items: center;
+}
+
+@keyframes card-turn {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.card--found .card__face {
+  opacity: 0.5;
+}
+
+.card--wrong {
+  outline: 3px solid var(--red);
+  outline-offset: -1px;
+}
+
+.card__owner {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  left: 4%;
+  overflow: hidden;
+  padding: 1px 3px;
+  border-radius: 5px;
+  color: #fff;
+  background: var(--ink);
+  font-size: clamp(0.65rem, calc(var(--card) * 0.13), 0.95rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card__owner--me {
+  background: var(--blue);
+}
