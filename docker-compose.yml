@@ -1,0 +1,23 @@
+# Banco opcional: guarda o histórico de partidas. Suba com: docker compose up -d --wait
+name: gamefamily
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: gamefamily-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gamefamily
+      # Senha simples de propósito: a porta abaixo só atende este computador.
+      POSTGRES_PASSWORD: gamefamily
+      POSTGRES_DB: gamefamily
+    ports:
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U gamefamily']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  db:

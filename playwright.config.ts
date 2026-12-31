@@ -22,7 +22,8 @@ export default defineConfig({
   projects: [{ name: 'chromium' }],
   webServer: {
     command: 'npm run build && npm start',
-    env: { PORT: String(PORT) },
+    // Sem banco: partidas de teste não entram no histórico da família.
+    env: { PORT: String(PORT), DATABASE_URL: '' },
     url: `http://localhost:${PORT}/api/info`,
     timeout: 120_000,
     reuseExistingServer: false,

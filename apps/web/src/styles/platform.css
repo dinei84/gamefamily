@@ -527,3 +527,92 @@
     margin: auto;
   }
 }
+
+/* ---------- Histórico e recordes ---------- */
+.history {
+  display: grid;
+  max-width: 640px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  align-content: start;
+  gap: 14px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.history__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.history .sheet {
+  display: grid;
+  gap: 10px;
+}
+
+.history select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+.history table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history th,
+.history td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.history thead th {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.history th:nth-child(n + 2),
+.history td:nth-child(n + 2) {
+  width: 5.5em;
+  text-align: right;
+}
+
+.history__records > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.history__records dd {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.history__match {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.history__match h3 {
+  font-size: 1.1rem;
+}
+
+.history__match time {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.history__match p {
+  overflow-wrap: anywhere;
+}

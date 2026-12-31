@@ -6,7 +6,7 @@ import { AppError } from './errors';
 import type { GameEvent, GameModule, GamePlayer } from './game';
 import { Match, type MatchOutcome } from './match';
 import { Timers, type ErrorHandler, type Scheduler } from './scheduler';
-import { foldText } from './text';
+import { nameKey } from './text';
 
 export interface RoomTimings {
   /** Desconectado no lobby ou no fim de jogo por este tempo sai da sala. */
@@ -251,7 +251,8 @@ export class Room {
       ...outcome,
     };
     this.setStatus('finished');
-    persistence.matches.save(result).catch(onError);
+    // Se todos saíram e sobrou um, não houve disputa para lembrar.
+    if (result.ranking.length > 1) persistence.matches.save(result).catch(onError);
   }
 
   private setStatus(status: RoomView['status']): void {
@@ -361,7 +362,6 @@ export class Room {
   }
 }
 
-const nameKey = (name: string) => foldText(name).replace(/\s+/g, ' ').trim();
 
 const toGamePlayer = ({ id, name, team, connection }: Player): GamePlayer => ({
   id,

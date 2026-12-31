@@ -17,12 +17,27 @@ Abra uma sala, chame a família e escolha os jogos lá dentro, um depois do outr
 
 Quando aparecer o QR code, aponte a câmera do celular para ele. O celular precisa estar **no mesmo Wi-Fi** do computador. Para encerrar, pressione Ctrl+C ou feche a janela.
 
-Salas, placares e histórico ficam só na memória: **tudo some quando o GameFamily é fechado**.
+Em **Histórico e recordes**, na página inicial, ficam as últimas partidas, quem mais venceu e a maior pontuação de cada jogo. Sem um banco configurado, **tudo some quando o GameFamily é fechado**. Para guardar, veja [Guardar o histórico](#guardar-o-histórico).
 
 ### O sistema bloqueou o arquivo
 
 - **macOS:** abra o app Terminal, digite `sh` e um espaço, arraste o arquivo `iniciar.sh` para a janela e pressione Enter.
 - **Windows** ("O Windows protegeu o computador"): clique em **Mais informações > Executar assim mesmo**.
+
+## Guardar o histórico
+
+É opcional e pede o [Docker](https://www.docker.com/products/docker-desktop/). Na pasta do projeto:
+
+1. Suba o banco: `docker compose up -d --wait`
+2. Copie o arquivo `.env.example` com o nome `.env`.
+3. Abra o GameFamily de novo. A janela deve mostrar "Histórico: guardado no banco".
+
+- Só entram partidas que chegaram ao pódio com pelo menos duas pessoas. A sala e a partida em andamento continuam na memória.
+- Não há login: a pessoa é o nome. "Zé" e "ze" contam como a mesma; "Zezinho" é outra. Usem sempre o mesmo nome.
+- Em empate, todos os empatados vencem. Partidas em equipe contam vitórias, mas não entram nas maiores pontuações.
+- O banco só atende este computador, na porta 5435.
+- Cópia de segurança: `docker exec gamefamily-db pg_dump -U gamefamily gamefamily > historico.sql`
+- `docker compose down` desliga o banco e mantém o histórico. Com `-v`, **apaga tudo**.
 
 ## O celular não abre a página
 
@@ -116,7 +131,7 @@ Para 3 ou mais pessoas, melhor com 5. Todos escrevem e desenham ao mesmo tempo, 
 
 ## Para desenvolvedores
 
-Requer Node 22.12 ou mais novo. Os testes do front (jsdom) pedem 22.22.2+, 24.15+ ou 26+. Docker não é necessário.
+Requer Node 22.12 ou mais novo. Os testes do front (jsdom) pedem 22.22.2+, 24.15+ ou 26+. O Docker só é necessário para o banco opcional.
 
 ```sh
 npm install
@@ -143,6 +158,7 @@ Nada vai direto para a `main`, que é a versão de produção:
 | `npm run test:unit` | Regras e lógica pura (`unit`) e componentes React (`web`) |
 | `npm run test:integration` | Servidor real com sockets reais |
 | `npm run test:regression` | Partidas gravadas e contratos |
+| `npm run test:postgres` | Contrato com o banco real (suba o Docker antes); não toca no histórico |
 | `npm run test:e2e` | Jogo completo no navegador, com Playwright |
 | `npm run test:scripts` | Decisões do iniciador (`scripts/start.mjs`) |
 | `npm run typecheck` | Tipos de todos os pacotes |
@@ -152,7 +168,7 @@ Antes do primeiro e2e, baixe o navegador: `npx playwright install chromium`.
 ### Estender
 
 - **Novo jogo:** crie o contrato, as regras e as telas nas pastas `games/` e registre em `apps/server/src/games/index.ts` e `apps/web/src/games/registry.tsx`.
-- **Outro banco:** implemente `Persistence`, registre em `apps/server/src/persistence/index.ts` e selecione com a variável `PERSISTENCE`.
+- **Outro banco:** implemente `Persistence`, crie-o em `apps/server/src/persistence/index.ts` e rode o teste de contrato.
 - **Mais palavras:** inclua na lista em `apps/server/src/persistence/seed/words.ts`.
 
 Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).

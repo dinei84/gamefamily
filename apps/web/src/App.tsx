@@ -1,7 +1,8 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { games } from './games/registry';
 import { useClient, useClientState } from './platform/ClientContext';
 import { ErrorBoundary } from './platform/ErrorBoundary';
+import { History, HISTORY_PATH } from './platform/History';
 import { Home } from './platform/Home';
 import { InviteCorner } from './platform/Invite';
 import { Lobby } from './platform/Lobby';
@@ -28,11 +29,27 @@ export function App() {
   );
 }
 
+/** Início ou histórico, conforme o endereço: o botão voltar do celular funciona. */
+function Start() {
+  const [path, setPath] = useState(window.location.pathname);
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  const go = (next: string) => {
+    window.history.pushState(null, '', next);
+    window.scrollTo(0, 0);
+    setPath(next);
+  };
+  return path === HISTORY_PATH ? <History onBack={() => go('/')} /> : <Home onOpenHistory={() => go(HISTORY_PATH)} />;
+}
+
 function Screen() {
   const client = useClient();
   const { session, room, gameView, online, replaced } = useClientState();
 
-  if (!session) return <Home />;
+  if (!session) return <Start />;
 
   if (replaced) {
     return (

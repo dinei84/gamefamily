@@ -119,3 +119,34 @@ export interface ServerToClientEvents {
   /** Outra aba/aparelho assumiu esta sessão. */
   'session:replaced': () => void;
 }
+
+/** Desempenho de uma pessoa em um jogo. Sem login, a pessoa é o nome. */
+export interface PlayerStats {
+  /** Nome sem acentos nem maiúsculas: junta "Zé" e "ze". */
+  key: string;
+  /** Como o nome foi escrito na última vez. */
+  name: string;
+  gameId: string;
+  played: number;
+  wins: number;
+  /** Melhor pontuação individual; null se só jogou em equipe. */
+  best: number | null;
+}
+
+export interface HistoryMatch {
+  id: string;
+  gameId: string;
+  finishedAt: number;
+  /** Do 1º ao último. */
+  players: { name: string; team: Team | null; score: number; won: boolean }[];
+  teamScores: Record<Team, number> | null;
+}
+
+/** GET /api/history */
+export interface HistoryView {
+  /** false = some quando o servidor é encerrado. */
+  durable: boolean;
+  /** Mais recentes primeiro. */
+  matches: HistoryMatch[];
+  stats: PlayerStats[];
+}

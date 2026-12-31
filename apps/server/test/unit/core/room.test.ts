@@ -28,7 +28,9 @@ class CounterSession implements GameSession<string> {
   nextDeadline = () => this.deadline;
   viewFor = (playerId: string) => ({ for: playerId, over: this.over, events: this.events.length });
   syncFor = () => ['sync'];
-  result = () => (this.over ? { ranking: [], teamScores: null } : null);
+  ranked = () => this.players;
+  result = () =>
+    this.over ? { ranking: this.ranked().map(({ id, name }) => ({ playerId: id, name, team: null, score: 0 })), teamScores: null } : null;
 }
 
 class FakeConnection implements Connection {
@@ -411,6 +413,15 @@ describe('partida', () => {
     expect(await persistence.matches.listRecent(5)).toMatchObject([{ gameId: 'counter', roomCode: room.code }]);
     expect(host.connection.room.status).toBe('finished');
     expect(enter('Caio').connection.views).toMatchObject([{ over: true }]);
+  });
+
+  it('partida que termina com uma pessoa só não entra no histórico', async () => {
+    const { room, host } = await playing();
+    const save = vi.spyOn(persistence.matches, 'save');
+    session.ranked = () => session.players.slice(0, 1);
+    room.action(host.playerId, 'end');
+    expect(room.view().status).toBe('finished');
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('falha ao salvar não derruba a sala', async () => {

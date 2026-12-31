@@ -9,7 +9,7 @@ import { useServerInfo } from './useServerInfo';
 
 const NAME_MAX = joinRoomSchema.shape.name.maxLength ?? 16;
 
-export function Home() {
+export function Home({ onOpenHistory }: { onOpenHistory(): void }) {
   const client = useClient();
   const { online } = useClientState();
   const { info, failed } = useServerInfo();
@@ -120,6 +120,9 @@ export function Home() {
             </li>
           ))}
         </ul>
+        <button type="button" className="button button--quiet" onClick={onOpenHistory}>
+          Histórico e recordes
+        </button>
       </section>
     </main>
   );

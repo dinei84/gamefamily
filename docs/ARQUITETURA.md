@@ -12,7 +12,7 @@ Monorepo com npm workspaces, TypeScript de ponta a ponta.
 
 - `core/`: salas, jogadores, reconexão e temporizadores. Não conhece nenhum jogo.
 - `games/<id>/`: regras de um jogo, implementando `GameModule` (`core/game.ts`). Não conhece sockets, relógio nem banco.
-- `persistence/`: portas em `types.ts`, implementação atual em `memory/`.
+- `persistence/`: portas em `types.ts`, com `memory/` (padrão) e `postgres/` (com `DATABASE_URL`).
 - `transport/`: HTTP e Socket.IO; valida entradas com zod e chama o `core`.
 
 Dependências apontam para dentro: `transport → core ← games`. Detalhes são injetados em `src/app.ts`.
@@ -84,6 +84,13 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 2. Regras em `apps/server/src/games/<id>/` e registro em `apps/server/src/games/index.ts`.
 3. Telas em `apps/web/src/games/<id>/` e registro em `apps/web/src/games/registry.tsx`. Cronômetro, placar, pódio e opções prontos em `games/common/`.
 
-## Trocar o banco
+## Histórico e banco
 
-Implemente `Persistence`, registre em `persistence/index.ts` (variável `PERSISTENCE`) e rode a suíte de contrato contra ela.
+- `Room.finish` salva o resultado de toda partida que termina com pelo menos duas pessoas. Salas e partidas em andamento nunca vão ao banco.
+- Com `DATABASE_URL` (ambiente ou `.env` na raiz), usa Postgres; sem, memória. As tabelas `matches` e `match_players` são criadas no início. O servidor espera até 15 s pelo banco e, se ele não responder, não abre.
+- Banco fora do ar durante o jogo não interrompe a partida: o resultado se perde e o erro vai para o console.
+- `persistence/winners.ts` decide quem venceu, igual para os dois bancos. No Postgres a decisão é gravada junto com `name_key`, a chave que junta as grafias do mesmo nome.
+- `GET /api/history` alimenta a tela `/historico`: últimas 30 partidas e um resumo por pessoa e jogo, sem códigos de sala nem ids de jogadores.
+- As palavras continuam no código (`persistence/seed`), mesmo com Postgres.
+
+**Outro banco:** implemente `Persistence`, crie-o em `persistence/index.ts` e rode a suíte de contrato contra ele.

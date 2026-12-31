@@ -45,7 +45,7 @@ export function buildApp({
   });
   const port = () => (http.server.address() as AddressInfo | null)?.port ?? 0;
   const lanUrls = () => lanAddresses().map((address) => `http://${address}:${port()}`);
-  const http = createHttp({ games: games.map(({ info }) => info), matches: persistence.matches, lanUrls, webDist });
+  const http = createHttp({ games: games.map(({ info }) => info), persistence, lanUrls, webDist, onError });
   const io = attachSockets(http.server, { rooms, scheduler, onError, timings: socketTimings });
 
   // Sockets abertos impediriam o Fastify de encerrar.

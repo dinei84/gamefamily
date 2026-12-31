@@ -124,6 +124,7 @@ describe('HTTP', () => {
 
   it('valida o limite de partidas', async () => {
     expect(await (await get('/api/matches')).json()).toEqual([]);
+    expect(await (await get('/api/history')).json()).toEqual({ durable: false, matches: [], stats: [] });
     for (const bad of ['0', 'abc', '-1', '1.5', '1000']) expect((await get(`/api/matches?limit=${bad}`)).status).toBe(400);
   });
 
