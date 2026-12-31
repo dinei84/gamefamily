@@ -1,6 +1,6 @@
 # GameFamily
 
-Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem dois: o **Rabisco**, em que um desenha e os outros adivinham, e o **Stop**, a adedonha de sempre sem papel nem caneta.
+Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem três: o **Rabisco**, em que um desenha e os outros adivinham; o **Stop**, a adedonha de sempre sem papel nem caneta; e o **Impostor**, em que todos sabem a palavra, menos um.
 
 ## Começar
 
@@ -79,6 +79,26 @@ O anfitrião escolhe o modo no começo:
 - Pontos: 15 se só você respondeu, 10 se a resposta é diferente das outras, 5 se é repetida e 0 se está vazia, anulada ou com a letra errada.
 
 O anfitrião escolhe as rodadas (3, 5 ou 8), o tempo (60, 90 ou 120 segundos) e de 4 a 8 categorias.
+
+## Como se joga o Impostor
+
+Para 3 ou mais pessoas, melhor com 5, todas perto umas das outras: as dicas são **em voz alta**.
+
+1. **Carta:** segure o dedo na carta para ver a palavra; ao soltar, ela some. Um de vocês é o impostor e só conhece o tema. A rodada começa quando todos tocam em **Já vi** (ou depois de 30 segundos).
+2. **Dicas:** na sua vez, diga uma palavra ou frase curta e toque em **Já falei**. São 30 segundos por pessoa.
+3. **Discussão:** 60 segundos. O anfitrião pode pausar ou ir direto para a votação.
+4. **Votação:** secreta, e termina quando todos votam. O impostor é pego se for o mais votado; **empate o salva**. Se alguém sumir, o anfitrião encerra.
+5. **Última chance:** se for pego, o impostor tem 20 segundos e um palpite para acertar a palavra. Acento e pequenos erros de digitação não atrapalham.
+
+| O que aconteceu | Quem votou certo | Todos os inocentes | Impostor |
+|---|---|---|---|
+| Impostor escapou | +10 | 0 | +30 |
+| Pego, mas acertou a palavra | +10 | 0 | +20 |
+| Pego e errou a palavra | +10 | +10 | 0 |
+
+O impostor é sorteado a cada rodada e pode se repetir. Se ele sair da sala antes do fim da votação, a rodada recomeça com outra palavra. Quem chega no meio joga a partir da próxima.
+
+O anfitrião escolhe o tema, as rodadas (3, 5 ou 8) e as voltas de dicas (1 ou 2). As palavras são as fáceis e médias do Rabisco.
 
 ## Para desenvolvedores
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   createRoomSchema,
+  impostorActionSchema,
+  impostorSettingsSchema,
   drawOpSchema,
   joinRoomSchema,
   MAX_BATCH_OPS,
@@ -63,6 +65,19 @@ describe('Rabisco', () => {
     expect(accepts(rabiscoActionSchema, { type: 'guess', turnId: 1, text: '   ' })).toBe(false);
     expect(accepts(rabiscoActionSchema, { type: 'guess', turnId: 1, text: 'x'.repeat(61) })).toBe(false);
     expect(accepts(rabiscoActionSchema, { type: 'choose', index: 3 })).toBe(false);
+  });
+});
+
+describe('Impostor', () => {
+  it('configuração tem padrões e recusa valores fora da lista', () => {
+    expect(impostorSettingsSchema.parse({})).toEqual({ theme: 'Sortido', rounds: 5, laps: 2 });
+    for (const bad of [{ rounds: 4 }, { laps: 3 }, { theme: 'x' }]) expect(accepts(impostorSettingsSchema, bad)).toBe(false);
+  });
+
+  it('palpite não pode ser vazio nem enorme', () => {
+    const guess = (text: string) => ({ type: 'guess', stepId: 1, text });
+    expect(accepts(impostorActionSchema, guess('gato'))).toBe(true);
+    for (const bad of ['  ', 'x'.repeat(61)]) expect(accepts(impostorActionSchema, guess(bad))).toBe(false);
   });
 });
 

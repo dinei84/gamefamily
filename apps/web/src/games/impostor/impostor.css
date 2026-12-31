@@ -1,0 +1,269 @@
+/* Mesma folha para todos: nada na tela distingue o impostor, a não ser a carta aberta. */
+.impostor {
+  --card-impostor: #cdbdf0;
+  position: fixed;
+  top: var(--visible-top, 0);
+  right: 0;
+  left: 0;
+  display: flex;
+  height: var(--visible-height, 100dvh);
+  flex-direction: column;
+  gap: 6px;
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: var(--card-impostor);
+}
+
+html:has(.impostor) {
+  background: #cdbdf0;
+}
+
+.impostor > * {
+  width: min(100%, 640px);
+  flex: none;
+  margin-inline: auto;
+}
+
+.impostor__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.impostor__body > * {
+  flex: none;
+}
+
+.impostor__body--center {
+  text-align: center;
+}
+
+.impostor__body--center > :first-child {
+  margin-top: auto;
+}
+
+.impostor__body--center > :last-child {
+  margin-bottom: auto;
+}
+
+.impostor__body--center .button {
+  align-self: center;
+}
+
+.impostor__status {
+  flex: 1;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.impostor__theme {
+  text-align: center;
+}
+
+.impostor__note {
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.impostor__notice {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--card-yellow);
+  font-weight: 700;
+}
+
+.impostor__waiting {
+  overflow-wrap: anywhere;
+}
+
+.impostor__card {
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.impostor__controls {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+  background: var(--card-impostor);
+}
+
+.impostor__controls .button:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+/* ---------- Carta ---------- */
+.secret {
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.secret__face {
+  display: grid;
+  height: 92px;
+  align-content: center;
+  padding: 6px 12px;
+}
+
+.secret__face span,
+.secret__face strong {
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.secret__face span {
+  color: var(--line);
+  font-size: 2.6rem;
+}
+
+.secret__hold {
+  width: 100%;
+  min-height: 64px;
+  border: 0;
+  border-top: 3px dashed var(--ink);
+  background: var(--card-yellow);
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+
+.secret__hold:focus-visible {
+  outline-offset: -5px;
+}
+
+/* ---------- Dicas ---------- */
+.turn {
+  padding: 14px;
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+}
+
+.turn h1,
+.verdict h1 {
+  overflow-wrap: anywhere;
+}
+
+.turn--mine {
+  color: #fff;
+  background: var(--wax) var(--blue);
+}
+
+.order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.order li {
+  padding: 3px 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+
+.order [aria-current] {
+  border-color: var(--blue);
+  color: #fff;
+  background: var(--blue);
+  font-weight: 700;
+}
+
+.order--away {
+  opacity: 0.55;
+}
+
+/* ---------- Votação ---------- */
+.ballot {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.ballot button {
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: var(--wobble);
+  background: #fff;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ballot [aria-pressed='true'] {
+  color: #fff;
+  background: var(--wax) var(--red);
+}
+
+/* ---------- Resultado ---------- */
+.verdict {
+  padding: 14px;
+  border-radius: 6px;
+  color: #fff;
+  background: var(--wax) var(--green);
+  text-align: center;
+}
+
+.verdict--escaped {
+  background-color: var(--red);
+}
+
+.verdict__word {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+}
+
+.last-guess {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.tally {
+  display: grid;
+  gap: 6px;
+}
+
+.tally li {
+  display: grid;
+  padding-left: 10px;
+  border-left: 5px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.tally .tally--impostor {
+  border-left-color: var(--red);
+}
+
+.gains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.gains strong {
+  color: var(--green);
+}

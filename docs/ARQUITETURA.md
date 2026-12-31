@@ -42,6 +42,17 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - Pontos: 15 (única válida na categoria), 10 (diferente), 5 (repetida, ignorando acentos, caixa e pontuação). Resposta anulada não conta como repetida.
 - Quem entra durante a escrita já joga; depois dela, espera a próxima letra.
 
+## Regras do Impostor
+
+- Rodada: **carta** (`secret`, até 30 s ou todos os conectados com `seen`) → **dicas** (`clues`, 30 s por pessoa, 1 ou 2 voltas) → **discussão** (60 s, com `pause`) → **votação** (sem prazo) → **última chance** (20 s, só se o impostor é pego) → **resultado** (20 s).
+- Toda ação leva `stepId`, que muda a cada etapa e a cada vez de falar.
+- A palavra só vai aos inocentes até o resultado; as visões do impostor e dos inocentes só diferem em `role` e `word`. Na tela, os dois só aparecem com a carta aberta.
+- É pego quem é o mais votado sozinho. Pontos em `IMPOSTOR_POINTS`.
+- Impostor sorteado entre os conectados, sem rodízio. Sortido sorteia o tema e depois a palavra; palavras não se repetem enquanto houver inéditas.
+- Saída do impostor, ou menos de 3 participantes na rodada, antes do fim da votação: outra carta, na mesma rodada. Depois dela, vale o resultado.
+- Quem está sem conexão perde a vez de falar e não é esperado; com todos fora do ar, o jogo espera.
+- O palpite final aceita erro de digitação (1 letra, ou 1 a cada 5), a não ser que forme outra palavra do banco.
+
 ## Salas e reconexão
 
 - A sala nasce sem jogo (`gameId: null`). Fora de partida, o anfitrião escolhe e troca o jogo com `room:configure`; sem `settings`, voltam as últimas regras usadas nele.

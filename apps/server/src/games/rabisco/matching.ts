@@ -21,6 +21,19 @@ export function compareGuess(guess: string, word: string): GuessResult {
   return parts.some((part) => tokens.some((token) => givesAway(token, part))) ? 'close' : 'wrong';
 }
 
+const ARTICLES = new Set(['o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas']);
+const MIN_LETTERS_FOR_TYPO = 4;
+
+/** É a palavra inteira? Artigo na frente e plural não importam; com `typos`, nem uma letra errada a cada cinco. */
+export function isSameWord(guess: string, word: string, { typos }: { typos: boolean }): boolean {
+  const target = tokensOf(word).join('');
+  const tokens = tokensOf(guess);
+  const typed = (tokens.length > 1 && ARTICLES.has(tokens[0]!) ? tokens.slice(1) : tokens).join('');
+  if (typed === '') return false;
+  if (typed === target || tokens.join('') === target || singular(typed) === singular(target)) return true;
+  return typos && target.length >= MIN_LETTERS_FOR_TYPO && isWithinEdits(typed, target, Math.max(1, Math.floor(target.length / 5)));
+}
+
 function tokensOf(text: string): string[] {
   return foldText(text)
     .split(/[^a-z0-9]+/)
