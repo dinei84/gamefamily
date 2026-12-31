@@ -1,4 +1,4 @@
-import { memoriaSettingsSchema, type MemoriaAction, type MemoriaSettings } from '@gamefamily/shared';
+import { memoriaFiguresOf, memoriaSettingsSchema, type MemoriaAction, type MemoriaSettings } from '@gamefamily/shared';
 import { describe, expect, it } from 'vitest';
 import type { GameEvent } from '../../../src/core/game';
 import { MemoriaSession } from '../../../src/games/memoria/session';
@@ -73,6 +73,11 @@ describe('mesa', () => {
     expect(figures).toHaveLength(pairs * 2);
     expect(new Set(figures).size).toBe(pairs);
     for (const figure of figures) expect(figures.filter((other) => other === figure)).toHaveLength(2);
+  });
+
+  it.each(['Games', 'Diversos', 'Sortido'] as const)('com %s, só saem figuras da categoria', (theme) => {
+    const { figures } = new Game(['ana', 'bia'], { pairs: 20, theme });
+    expect(memoriaFiguresOf(theme)).toEqual(expect.arrayContaining(figures));
   });
 
   it('carta fechada não revela a figura a ninguém, nem depois de um erro', () => {

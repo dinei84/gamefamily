@@ -66,10 +66,10 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 ## Regras da Memória
 
 - `turn` (tempo configurável por tentativa) → par: nova tentativa da mesma pessoa; erro: `reveal` (2 s) e vez do próximo. O último par também passa por `reveal` antes do fim. `stepId` muda a cada tentativa.
-- A visão é igual para todos, e carta fechada vai com `figure: null`. O aparelho baixa as 20 imagens no início, para o tráfego não contar o que há na mesa.
+- A visão é igual para todos, e carta fechada vai com `figure: null`. O aparelho baixa todas as imagens da categoria no início, para o tráfego não contar o que há na mesa.
 - `players` fica na ordem de jogar. Quem sai é marcado com `gone` e continua na lista, para guardar os pares e a posição; volta a jogar se entrar com o mesmo nome.
 - Quem cai na própria vez tem até o fim do prazo para voltar; depois é pulado enquanto estiver sem conexão. Com todos fora do ar não há prazo.
-- Nova figura: um `.webp` de 174 x 188 em `memoria/cards`, o nome em `MEMORIA_FIGURES` e em `FIGURE_NAMES`.
+- Nova figura: um `.webp` de 174 x 188 em `memoria/cards/<categoria>`, o nome na categoria em `MEMORIA_FIGURES` e em `FIGURE_NAMES`. Nova categoria: outra chave em `MEMORIA_FIGURES`, com pelo menos `MAX_PAIRS` figuras; a escolha aparece sozinha.
 
 ## Salas e reconexão
 

@@ -6,7 +6,10 @@ import {
   drawOpSchema,
   joinRoomSchema,
   MAX_BATCH_OPS,
+  MAX_PAIRS,
+  MEMORIA_THEMES,
   memoriaActionSchema,
+  memoriaFiguresOf,
   memoriaSettingsSchema,
   MAX_POINTS_PER_OP,
   rabiscoActionSchema,
@@ -100,8 +103,14 @@ describe('Desenho sem fio', () => {
 
 describe('Memória', () => {
   it('configuração tem padrões e recusa valores fora da lista', () => {
-    expect(memoriaSettingsSchema.parse({})).toEqual({ pairs: 10, turnSeconds: 20 });
-    for (const bad of [{ pairs: 7 }, { turnSeconds: 5 }]) expect(accepts(memoriaSettingsSchema, bad)).toBe(false);
+    expect(memoriaSettingsSchema.parse({})).toEqual({ theme: 'Sortido', pairs: 10, turnSeconds: 20 });
+    for (const bad of [{ theme: 'x' }, { pairs: 7 }, { turnSeconds: 5 }]) expect(accepts(memoriaSettingsSchema, bad)).toBe(false);
+  });
+
+  it('toda categoria enche a maior mesa, e nenhuma figura está em duas', () => {
+    for (const theme of MEMORIA_THEMES) expect(memoriaFiguresOf(theme).length, theme).toBeGreaterThanOrEqual(MAX_PAIRS);
+    const all = memoriaFiguresOf('Sortido');
+    expect(new Set(all).size).toBe(all.length);
   });
 
   it('só aceita posições que existem na maior mesa', () => {

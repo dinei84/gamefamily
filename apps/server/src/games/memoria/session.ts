@@ -1,4 +1,4 @@
-import { MEMORIA_FIGURES, MEMORIA_ID, PEEK_SECONDS, type MemoriaAction, type MemoriaFigure, type MemoriaSettings, type MemoriaView } from '@gamefamily/shared';
+import { MEMORIA_ID, memoriaFiguresOf, PEEK_SECONDS, type MemoriaAction, type MemoriaFigure, type MemoriaSettings, type MemoriaView } from '@gamefamily/shared';
 import type { GameContext, GameEffect, GameEvent, GamePlayer, GameSession } from '../../core/game';
 import { shuffle } from '../../core/random';
 import { nameKey } from '../../core/text';
@@ -35,7 +35,7 @@ export class MemoriaSession implements GameSession<MemoriaAction> {
   constructor({ players, settings, ctx }: { players: GamePlayer[]; settings: MemoriaSettings; ctx: GameContext }) {
     this.settings = settings;
     this.players = shuffle(players.map(newPlayer), ctx.random);
-    const figures = shuffle([...MEMORIA_FIGURES], ctx.random).slice(0, settings.pairs);
+    const figures = shuffle([...memoriaFiguresOf(settings.theme)], ctx.random).slice(0, settings.pairs);
     this.cards = shuffle([...figures, ...figures], ctx.random).map((figure) => ({ figure, owner: null }));
     // A vez começa por quem vem depois do último: o primeiro.
     this.current = this.players.at(-1)!;

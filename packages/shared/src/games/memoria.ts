@@ -1,35 +1,71 @@
 import { z } from 'zod';
+import { ANY_THEME } from './rabisco';
 
 /** Contrato do jogo da MEMÓRIA: uma mesa só, a mesma em todos os aparelhos, e cada um vira duas cartas na sua vez. */
 export const MEMORIA_ID = 'memoria';
 
-/** Cada figura é uma imagem de mesmo nome em `apps/web/src/games/memoria/cards`. */
-export const MEMORIA_FIGURES = [
-  'fliperama',
-  'cogumelo',
-  'controle',
-  'estrela',
-  'coracao',
-  'bau',
-  'chave',
-  'pocao',
-  'cartucho',
-  'espada',
-  'fantasma',
-  'portatil',
-  'trofeu',
-  'escudo',
-  'moeda',
-  'caveira',
-  'pistola',
-  'bomba',
-  'fone',
-  'oculos',
-] as const;
-export type MemoriaFigure = (typeof MEMORIA_FIGURES)[number];
+/** Pares da maior mesa; toda categoria precisa de pelo menos tantas figuras. */
+export const MAX_PAIRS = 20;
+
+/** Cada figura é uma imagem de mesmo nome em `apps/web/src/games/memoria/cards`, em qualquer subpasta. */
+export const MEMORIA_FIGURES = {
+  Games: [
+    'fliperama',
+    'cogumelo',
+    'controle',
+    'estrela',
+    'coracao',
+    'bau',
+    'chave',
+    'pocao',
+    'cartucho',
+    'espada',
+    'fantasma',
+    'portatil',
+    'trofeu',
+    'escudo',
+    'moeda',
+    'caveira',
+    'pistola',
+    'bomba',
+    'fone',
+    'oculos',
+  ],
+  Diversos: [
+    'alvo',
+    'pato',
+    'estilingue',
+    'varinha',
+    'pizza',
+    'martelo',
+    'mapa',
+    'despertador',
+    'picole',
+    'disco',
+    'queijo',
+    'dinamite',
+    'lata',
+    'chapeu',
+    'joinha',
+    'bigorna',
+    'mel',
+    'lupa',
+    'osso',
+    'televisao',
+  ],
+} as const;
+export type MemoriaTheme = keyof typeof MEMORIA_FIGURES;
+export type MemoriaFigure = (typeof MEMORIA_FIGURES)[MemoriaTheme][number];
+
+export const MEMORIA_THEMES = Object.keys(MEMORIA_FIGURES) as [MemoriaTheme, ...MemoriaTheme[]];
+
+/** As figuras que podem sair na mesa; Sortido mistura todas as categorias. */
+export const memoriaFiguresOf = (theme: MemoriaTheme | typeof ANY_THEME): readonly MemoriaFigure[] =>
+  theme === ANY_THEME ? MEMORIA_THEMES.flatMap((each): readonly MemoriaFigure[] => MEMORIA_FIGURES[each]) : MEMORIA_FIGURES[theme];
 
 export const memoriaSettingsSchema = z.object({
-  pairs: z.union([z.literal(6), z.literal(10), z.literal(15), z.literal(20)]).default(10),
+  theme: z.enum([ANY_THEME, ...MEMORIA_THEMES]).default(ANY_THEME),
+  pairs: z.union([z.literal(6), z.literal(10), z.literal(15), z.literal(MAX_PAIRS)]).default(10),
   /** Para virar as duas cartas; recomeça a cada par achado. */
   turnSeconds: z.union([z.literal(10), z.literal(20), z.literal(30)]).default(20),
 });
@@ -37,7 +73,7 @@ export type MemoriaSettings = z.output<typeof memoriaSettingsSchema>;
 
 /** `stepId` evita que um toque atrasado vire carta na vez seguinte. */
 export const memoriaActionSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('flip'), stepId: z.number().int(), card: z.number().int().min(0).max(MEMORIA_FIGURES.length * 2 - 1) }),
+  z.object({ type: z.literal('flip'), stepId: z.number().int(), card: z.number().int().min(0).max(MAX_PAIRS * 2 - 1) }),
 ]);
 export type MemoriaAction = z.output<typeof memoriaActionSchema>;
 

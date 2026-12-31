@@ -30,8 +30,9 @@ test('Memória: do primeiro toque ao pódio, com a mesma mesa nos dois celulares
   const [ana, bia] = pages;
   const code = await createRoom(ana, 'Ana', '/', 'Memória');
   await joinRoom(bia, 'Bia', code);
+  await setting(ana, 'Figuras', 'Diversos');
   await setting(ana, 'Pares', '6');
-  await expect(bia.locator('.settings-summary')).toContainText('Pares6');
+  await expect(bia.locator('.settings-summary')).toContainText('FigurasDiversosPares6');
   await start(ana);
   await expect(ana.getByRole('list', { name: 'Mesa' })).toBeVisible();
 

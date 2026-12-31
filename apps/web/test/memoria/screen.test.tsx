@@ -1,9 +1,8 @@
-import { MEMORIA_FIGURES, type MemoriaView } from '@gamefamily/shared';
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { ANY_THEME, memoriaFiguresOf, type MemoriaView } from '@gamefamily/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
+import { FIGURE_NAMES, imageOf } from '../../src/games/memoria/figures';
 import MemoriaScreen from '../../src/games/memoria/MemoriaScreen';
 import { MemoriaSettingsForm } from '../../src/games/memoria/SettingsForm';
 import type { GameScreenProps } from '../../src/games/types';
@@ -14,7 +13,7 @@ const closed = { figure: null, owner: null };
 const memoriaView = (patch: Partial<MemoriaView> = {}): MemoriaView => ({
   gameId: 'memoria',
   phase: 'turn',
-  settings: { pairs: 6, turnSeconds: 20 },
+  settings: { theme: 'Sortido', pairs: 6, turnSeconds: 20 },
   stepId: 4,
   deadline: Date.now() + 20_000,
   serverNow: Date.now(),
@@ -44,8 +43,10 @@ function setup(view: Partial<MemoriaView> = {}, patch: Partial<GameScreenProps> 
 }
 const cards = (patch: Record<number, MemoriaView['cards'][number]>) => Array.from({ length: 12 }, (_, index) => patch[index] ?? closed);
 
-test('toda figura tem a sua imagem', () => {
-  for (const figure of MEMORIA_FIGURES) expect(existsSync(resolve(import.meta.dirname, `../../src/games/memoria/cards/${figure}.webp`)), figure).toBe(true);
+test('toda figura tem imagem e nome próprios', () => {
+  const figures = memoriaFiguresOf(ANY_THEME);
+  for (const figure of figures) expect(imageOf(figure), figure).toContain(`${figure}.webp`);
+  expect(new Set(figures.map((figure) => FIGURE_NAMES[figure])).size).toBe(figures.length);
 });
 
 test('na sua vez, tocar numa carta fechada a vira; numa aberta, não', async () => {
@@ -94,8 +95,11 @@ test('regras: o anfitrião muda, os outros leem', async () => {
   const onChange = vi.fn();
   const { rerender } = render(<MemoriaSettingsForm settings={{}} editable onChange={onChange} />);
   await userEvent.click(screen.getByRole('radio', { name: '15' }));
-  expect(onChange).toHaveBeenCalledWith({ pairs: 15, turnSeconds: 20 });
-  rerender(<MemoriaSettingsForm settings={{ pairs: 20 }} editable={false} onChange={onChange} />);
+  expect(onChange).toHaveBeenCalledWith({ theme: 'Sortido', pairs: 15, turnSeconds: 20 });
+  await userEvent.click(screen.getByRole('radio', { name: 'Diversos' }));
+  expect(onChange).toHaveBeenLastCalledWith({ theme: 'Diversos', pairs: 10, turnSeconds: 20 });
+  rerender(<MemoriaSettingsForm settings={{ theme: 'Games', pairs: 20 }} editable={false} onChange={onChange} />);
   expect(screen.queryByRole('radio')).toBeNull();
+  expect(screen.getByText('Games')).toBeVisible();
   expect(screen.getByText('20', { exact: true })).toBeVisible();
 });

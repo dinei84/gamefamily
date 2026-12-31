@@ -364,6 +364,15 @@ exports[`esquemas de entrada não mudaram 1`] = `
         ],
         "default": 10,
       },
+      "theme": {
+        "default": "Sortido",
+        "enum": [
+          "Sortido",
+          "Games",
+          "Diversos",
+        ],
+        "type": "string",
+      },
       "turnSeconds": {
         "anyOf": [
           {

@@ -1,4 +1,4 @@
-import { MEMORIA_FIGURES, type MemoriaAction, type MemoriaCard, type MemoriaView } from '@gamefamily/shared';
+import { memoriaFiguresOf, type MemoriaAction, type MemoriaCard, type MemoriaSettings, type MemoriaView } from '@gamefamily/shared';
 import { useEffect, useState } from 'react';
 import { Finished } from '../common/Finished';
 import { ScoreSheet } from '../common/ScoreSheet';
@@ -9,11 +9,11 @@ import { FIGURE_NAMES, imageOf } from './figures';
 import { HelpButton } from './HelpButton';
 import './memoria.css';
 
-/** Baixa todas de uma vez: a carta não pode virar em branco, nem o que é baixado pode contar o que há na mesa. */
-function usePreloadedFigures() {
+/** Baixa a categoria inteira de uma vez: a carta não pode virar em branco, nem o que é baixado pode contar o que há na mesa. */
+function usePreloadedFigures(theme: MemoriaSettings['theme']) {
   useEffect(() => {
-    for (const figure of MEMORIA_FIGURES) new Image().src = imageOf(figure);
-  }, []);
+    for (const figure of memoriaFiguresOf(theme)) new Image().src = imageOf(figure);
+  }, [theme]);
 }
 
 export default function MemoriaScreen(props: GameScreenProps) {
@@ -23,7 +23,7 @@ export default function MemoriaScreen(props: GameScreenProps) {
   const isHost = room.players.some((player) => player.id === playerId && player.isHost);
   const [scoresOpen, setScoresOpen] = useState(false);
   const scores = { scores: view.scores, teamScores: null };
-  usePreloadedFigures();
+  usePreloadedFigures(view.settings.theme);
 
   // O placar aberto some no pódio; sem isto reapareceria sozinho na partida seguinte.
   useEffect(() => {
