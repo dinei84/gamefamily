@@ -394,6 +394,88 @@ exports[`esquemas de entrada não mudaram 1`] = `
     },
     "type": "object",
   },
+  "micoActionSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "properties": {
+          "card": {
+            "maximum": 19,
+            "minimum": 0,
+            "type": "integer",
+          },
+          "stepId": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "draw",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "stepId",
+          "card",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "type": {
+            "const": "shuffle",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
+          "stepId": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer",
+          },
+          "type": {
+            "const": "next",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "stepId",
+        ],
+        "type": "object",
+      },
+    ],
+  },
+  "micoSettingsSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "rounds": {
+        "anyOf": [
+          {
+            "const": 1,
+            "type": "number",
+          },
+          {
+            "const": 3,
+            "type": "number",
+          },
+          {
+            "const": 5,
+            "type": "number",
+          },
+        ],
+        "default": 3,
+      },
+    },
+    "type": "object",
+  },
   "rabiscoActionSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "oneOf": [

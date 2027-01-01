@@ -1,0 +1,291 @@
+/* A mão do vizinho e a sua cabem juntas na tela, sem rolar. */
+.mico {
+  --felt: #f6c9a0;
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  gap: 6px;
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: var(--felt);
+}
+
+html:has(.mico) {
+  background: #f6c9a0;
+}
+
+.mico > * {
+  width: min(100%, 900px);
+  flex: none;
+  margin-inline: auto;
+}
+
+.mico__pause {
+  flex: 1;
+}
+
+/* Altura fixa: as cartas não podem mudar de lugar bem na hora do toque. */
+.mico__status {
+  display: grid;
+  height: 74px;
+  align-content: center;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+}
+
+.mico__status h1 {
+  overflow: hidden;
+  font-size: 1.35rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mico__status p {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mico__status--mine {
+  color: #fff;
+  background: var(--wax) var(--blue);
+}
+
+.mico__status--loser {
+  color: #fff;
+  background: var(--wax) var(--red);
+}
+
+.mico .live [aria-current] {
+  color: #fff;
+  background: var(--blue);
+}
+
+/* ---------- Mesa e mão ---------- */
+.mico > .mico__play {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  gap: 8px;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.mico__table,
+.mico__hand {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mico__hand {
+  gap: 6px;
+  padding: 6px 8px 8px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.mico__hand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mico__note {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+@media (orientation: landscape) {
+  .mico > .mico__play {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+.card-grid {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  container-type: size;
+  place-items: center;
+}
+
+.card-grid__cards {
+  --gap: 6px;
+  /* A maior carta que cabe nos dois sentidos; 174 x 188 é o tamanho das figuras. */
+  --card: min((100cqw - (var(--c) - 1) * var(--gap)) / var(--c), (100cqh - (var(--r) - 1) * var(--gap)) / var(--r) * 174 / 188, 120px);
+  --c: var(--cols);
+  --r: var(--rows);
+  display: flex;
+  width: calc(var(--card) * var(--c) + var(--gap) * (var(--c) - 1) + 1px);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.card-grid__cards > li {
+  width: var(--card);
+}
+
+@container (min-aspect-ratio: 3/1) {
+  .card-grid__cards {
+    --c: var(--wide-cols);
+    --r: var(--wide-rows);
+  }
+}
+
+/* ---------- Carta ---------- */
+.mico-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  aspect-ratio: 174 / 188;
+  border-radius: 9%;
+  background: transparent;
+  cursor: default;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+
+.mico-card--open {
+  cursor: pointer;
+}
+
+.mico-card--open:active,
+.mico-card--chosen {
+  transform: translateY(-6px);
+}
+
+.mico-card__face,
+.mico-card__back {
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+
+.mico-card__back {
+  border: 2px solid var(--ink);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #fff;
+  color: #fff;
+  background: var(--wax) var(--green);
+  font-family: var(--font-hand);
+  font-size: calc(var(--card) * 0.45);
+  font-weight: 700;
+  line-height: 1;
+  place-items: center;
+}
+
+.mico-card--new {
+  outline: 3px solid var(--blue);
+}
+
+.mico-card--arriving {
+  animation: mico-arrive 0.25s ease-out;
+}
+
+@keyframes mico-arrive {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+/* ---------- Distribuição ---------- */
+.dealt {
+  overflow-y: auto;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.dealt li {
+  display: flex;
+  min-height: 46px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 0;
+}
+
+.dealt li + li {
+  border-top: 1px solid var(--line);
+}
+
+.dealt strong {
+  overflow: hidden;
+  width: 6.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dealt img {
+  width: 37px;
+  height: 40px;
+}
+
+/* ---------- Resultado ---------- */
+.mico > .mico__result {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.mico__result > * {
+  flex: none;
+}
+
+.mico__loser-card {
+  width: min(174px, 34vh);
+  margin-top: auto;
+  animation: mico-arrive 0.4s ease-out;
+}
+
+.mico__result > :last-child {
+  margin-bottom: auto;
+}
+
+.saved {
+  width: min(100%, 420px);
+  padding: 4px 14px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.saved li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.saved li + li {
+  border-top: 1px solid var(--line);
+}
+
+.saved__name {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.saved strong {
+  color: var(--green);
+}

@@ -1,6 +1,6 @@
 # GameFamily
 
-Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem cinco: o **Rabisco**, em que um desenha e os outros adivinham; o **Stop**, a adedonha de sempre sem papel nem caneta; o **Impostor**, em que todos sabem a palavra, menos um; o **Desenho sem fio**, o telefone sem fio com desenhos; e a **Memória**, o jogo de achar os pares.
+Jogos para a família: um computador da casa serve os jogos e cada pessoa participa pelo celular, no navegador, sem instalar nada. Já tem seis: o **Rabisco**, em que um desenha e os outros adivinham; o **Stop**, a adedonha de sempre sem papel nem caneta; o **Impostor**, em que todos sabem a palavra, menos um; o **Desenho sem fio**, o telefone sem fio com desenhos; a **Memória**, o jogo de achar os pares; e o **Mico**, em que ninguém quer terminar com a carta sem par.
 
 ## Começar
 
@@ -141,6 +141,20 @@ Para 2 ou mais pessoas. Joga um de cada vez, então com mais de 6 a espera fica 
 - O anfitrião escolhe as figuras (**Games**, **Diversos**, **Comidas** ou **Sortido**, que mistura tudo), 6, 10, 15 ou 20 pares e o tempo (10, 20 ou 30 segundos). As figuras são sorteadas a cada partida.
 - Quem sai perde a vez, mas os pares continuam valendo, e quem volta com o mesmo nome os retoma. Quem chega no meio entra no fim da ordem.
 - Em telas deitadas as cartas se arrumam em outras fileiras: a mesa é a mesma, mas a posição na tela pode mudar.
+
+## Como se joga o Mico
+
+De 2 a 10 pessoas; com 3 ou mais fica melhor. Todo animal tem par, menos o mico-leão. Cada um vê só a própria mão: não mostre o celular.
+
+1. **Distribuição:** as cartas são repartidas, e os pares que saírem já são baixados sozinhos, à vista de todos.
+2. **Vez:** puxe uma carta fechada do próximo jogador, em até 15 segundos. Se fizer par, ele é baixado; se não, a carta fica com você. Nos dois casos a vez passa.
+3. **Salvo:** quem fica sem cartas sai da rodada. O último, com o Mico na mão, **paga o mico**.
+
+- **Pontos:** 3 para o primeiro a se salvar, 2 para o segundo, 1 para os outros salvos e 0 para quem paga o mico. Quem se salva na mesma jogada divide o lugar.
+- O anfitrião escolhe 1, 3 ou 5 rodadas. O baralho tem de 17 a 39 cartas, conforme o número de pessoas.
+- **Embaralhar** muda a ordem da sua mão quando você quiser. Só quem puxou e quem perdeu a carta sabem qual foi, a não ser que forme par.
+- O jogo puxa uma carta qualquer por quem deixa o tempo acabar ou está sem conexão.
+- As cartas de quem sai são repartidas entre os outros. Se só restavam dois com cartas, quem sai paga o mico. Quem chega no meio joga na próxima rodada.
 
 ## Para desenvolvedores
 

@@ -12,6 +12,11 @@ import {
   memoriaFiguresOf,
   memoriaSettingsSchema,
   MAX_POINTS_PER_OP,
+  MAX_MICO_PLAYERS,
+  MICO_ANIMALS,
+  micoActionSchema,
+  micoPairsFor,
+  micoSettingsSchema,
   rabiscoActionSchema,
   rabiscoSettingsSchema,
   semfioActionSchema,
@@ -117,6 +122,25 @@ describe('Memória', () => {
     const flip = (card: number) => ({ type: 'flip', stepId: 1, card });
     for (const good of [0, 39]) expect(accepts(memoriaActionSchema, flip(good))).toBe(true);
     for (const bad of [-1, 40, 1.5]) expect(accepts(memoriaActionSchema, flip(bad))).toBe(false);
+  });
+});
+
+describe('Mico', () => {
+  it('configuração tem padrões e recusa valores fora da lista', () => {
+    expect(micoSettingsSchema.parse({})).toEqual({ rounds: 3 });
+    for (const rounds of [0, 2, 6]) expect(accepts(micoSettingsSchema, { rounds })).toBe(false);
+  });
+
+  it('o baralho cresce com os jogadores, sem passar dos animais que existem', () => {
+    const pairs = Array.from({ length: MAX_MICO_PLAYERS - 1 }, (_, index) => micoPairsFor(index + 2));
+    expect(pairs).toEqual([8, 10, 12, 15, 19, 19, 19, 19, 19]);
+    expect(new Set(MICO_ANIMALS).size).toBe(19);
+  });
+
+  it('só aceita posições que cabem numa mão', () => {
+    const draw = (card: number) => ({ type: 'draw', stepId: 1, card });
+    for (const good of [0, 19]) expect(accepts(micoActionSchema, draw(good))).toBe(true);
+    for (const bad of [-1, 20, 0.5]) expect(accepts(micoActionSchema, draw(bad))).toBe(false);
   });
 });
 

@@ -71,6 +71,15 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 - Quem cai na própria vez tem até o fim do prazo para voltar; depois é pulado enquanto estiver sem conexão. Com todos fora do ar não há prazo.
 - Nova figura: um `.webp` de 174 x 188 em `memoria/cards/<categoria>`, o nome na categoria em `MEMORIA_FIGURES` e em `FIGURE_NAMES`. Nova categoria: outra chave em `MEMORIA_FIGURES`, com pelo menos `MAX_PAIRS` figuras; a escolha aparece sozinha.
 
+## Regras do Mico
+
+- Rodada: `deal` (6 s, pares da distribuição à vista) → `turn` (15 s) → `drawn` (2 s, carta puxada em destaque) → ... → `result` (12 s, ou `next` do anfitrião). `stepId` muda a cada etapa.
+- Cada visão leva só a própria mão; das outras, a quantidade. A figura de `lastDraw` só vai aos dois envolvidos, a não ser que tenha formado par.
+- Carta nova entra num lugar sorteado da mão: no fim, todos saberiam qual é.
+- Par é baixado na hora, então quem sobra sozinho com cartas só pode ter o Mico. Tamanho do baralho em `micoPairsFor`; pontos, dados ao se salvar, em `MICO_POINTS`.
+- Quem está na vez sem conexão tem 4 s para voltar antes de o jogo puxar. Com todos fora do ar não há prazo, e a etapa recomeça quando alguém volta.
+- Quem sai é marcado com `gone`, como na Memória, e as cartas são repartidas a partir do próximo da ordem. Com menos de dois restantes com cartas, a rodada acaba e quem saiu é o `loser`.
+
 ## Salas e reconexão
 
 - A sala nasce sem jogo (`gameId: null`). Fora de partida, o anfitrião escolhe e troca o jogo com `room:configure`; sem `settings`, voltam as últimas regras usadas nele.
