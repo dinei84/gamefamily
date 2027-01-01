@@ -73,7 +73,8 @@ Dependências apontam para dentro: `transport → core ← games`. Detalhes são
 
 ## Regras do Mico
 
-- Rodada: `deal` (6 s, pares da distribuição à vista) → `turn` (15 s) → `drawn` (2 s, carta puxada em destaque) → ... → `result` (12 s, ou `next` do anfitrião). `stepId` muda a cada etapa.
+- Rodada: `deal` (6 s, pares da distribuição à vista) → `turn` (15 s) → `drawn` (2 s, carta puxada em destaque) → ... → `result` (`breakSeconds`, ou `next` do anfitrião). `stepId` muda a cada etapa.
+- `pause` (anfitrião) para o relógio em qualquer etapa; ao retomar, vale o tempo que faltava. Na pausa dá para embaralhar, mas não para puxar.
 - Cada visão leva só a própria mão; das outras, a quantidade. A figura de `lastDraw` só vai aos dois envolvidos, a não ser que tenha formado par.
 - Carta nova entra num lugar sorteado da mão: no fim, todos saberiam qual é.
 - Par é baixado na hora, então quem sobra sozinho com cartas só pode ter o Mico. Tamanho do baralho em `micoPairsFor`; pontos, dados ao se salvar, em `MICO_POINTS`.

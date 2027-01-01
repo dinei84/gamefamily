@@ -435,6 +435,22 @@ exports[`esquemas de entrada não mudaram 1`] = `
       },
       {
         "properties": {
+          "paused": {
+            "type": "boolean",
+          },
+          "type": {
+            "const": "pause",
+            "type": "string",
+          },
+        },
+        "required": [
+          "type",
+          "paused",
+        ],
+        "type": "object",
+      },
+      {
+        "properties": {
           "stepId": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -456,6 +472,27 @@ exports[`esquemas de entrada não mudaram 1`] = `
   "micoSettingsSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
+      "breakSeconds": {
+        "anyOf": [
+          {
+            "const": 5,
+            "type": "number",
+          },
+          {
+            "const": 10,
+            "type": "number",
+          },
+          {
+            "const": 20,
+            "type": "number",
+          },
+          {
+            "const": 30,
+            "type": "number",
+          },
+        ],
+        "default": 10,
+      },
       "rounds": {
         "anyOf": [
           {

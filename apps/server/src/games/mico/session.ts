@@ -6,7 +6,6 @@ import {
   MICO_DRAWN_SECONDS,
   MICO_ID,
   MICO_POINTS,
-  MICO_RESULT_SECONDS,
   MICO_TURN_SECONDS,
   micoPairsFor,
   type MicoAction,
@@ -30,9 +29,8 @@ const SECONDS = {
   deal: MICO_DEAL_SECONDS,
   turn: MICO_TURN_SECONDS,
   drawn: MICO_DRAWN_SECONDS,
-  result: MICO_RESULT_SECONDS,
 };
-type RunningPhase = keyof typeof SECONDS;
+type RunningPhase = keyof typeof SECONDS | 'result';
 
 interface MicoPlayer extends GamePlayer {
   score: number;
@@ -56,6 +54,8 @@ export class MicoSession implements GameSession<MicoAction> {
   private stepEnd = 0;
   /** Infinity = todos sem conexão: a partida espera alguém voltar. */
   private deadline = 0;
+  /** Quando o anfitrião parou o relógio. */
+  private pausedAt: number | null = null;
   private stepId = 0;
   private round = 0;
   private current!: MicoPlayer;
@@ -79,7 +79,7 @@ export class MicoSession implements GameSession<MicoAction> {
       case 'connection':
         return this.setConnected(event.playerId, event.connected, ctx);
       case 'timeout':
-        if (ctx.now < this.deadline) return NOTHING;
+        if (this.pausedAt !== null || ctx.now < this.deadline) return NOTHING;
         if (this.players.some(({ connected }) => connected)) this.advance(ctx);
         else this.deadline = Infinity;
         return VIEW;
@@ -89,7 +89,7 @@ export class MicoSession implements GameSession<MicoAction> {
   }
 
   nextDeadline(): number | null {
-    return this.phase === 'finished' || this.deadline === Infinity ? null : this.deadline;
+    return this.phase === 'finished' || this.pausedAt !== null || this.deadline === Infinity ? null : this.deadline;
   }
 
   syncFor(): unknown[] {
@@ -118,6 +118,7 @@ export class MicoSession implements GameSession<MicoAction> {
       totalRounds: this.settings.rounds,
       stepId: this.stepId,
       deadline: this.nextDeadline(),
+      paused: this.pausedAt !== null && phase !== 'finished',
       serverNow: now,
       turn: phase === 'turn' ? { by: this.current.id, from: this.target().id } : null,
       hand: this.find(playerId)?.hand ?? [],
@@ -210,15 +211,30 @@ export class MicoSession implements GameSession<MicoAction> {
       player.hand = shuffle(player.hand, ctx.random);
       return VIEW;
     }
-    // O prazo pode ter vencido um instante antes de o temporizador disparar.
-    if (ctx.now >= this.deadline || action.stepId !== this.stepId) return NOTHING;
+    if (action.type === 'pause') return fromHost ? this.pause(action.paused, ctx) : NOTHING;
+    if (action.stepId !== this.stepId) return NOTHING;
     if (action.type === 'next') {
       if (!fromHost || this.phase !== 'result') return NOTHING;
+      this.pausedAt = null;
       this.advance(ctx);
       return VIEW;
     }
+    // O prazo pode ter vencido um instante antes de o temporizador disparar.
+    if (this.pausedAt !== null || ctx.now >= this.deadline) return NOTHING;
     if (this.phase !== 'turn' || playerId !== this.current.id || action.card >= this.target().hand.length) return NOTHING;
     this.draw(action.card, false, ctx);
+    return VIEW;
+  }
+
+  /** Ao retomar, a etapa tem o mesmo tempo que faltava. */
+  private pause(paused: boolean, ctx: GameContext): GameEffect[] {
+    if (paused === (this.pausedAt !== null)) return NOTHING;
+    if (this.pausedAt === null) this.pausedAt = ctx.now;
+    else {
+      this.stepEnd += ctx.now - this.pausedAt;
+      this.pausedAt = null;
+      this.setDeadline(ctx);
+    }
     return VIEW;
   }
 
@@ -279,7 +295,9 @@ export class MicoSession implements GameSession<MicoAction> {
 
   private enter(phase: RunningPhase, ctx: GameContext): void {
     this.phase = phase;
-    this.stepEnd = ctx.now + SECONDS[phase] * 1000;
+    this.stepEnd = ctx.now + (phase === 'result' ? this.settings.breakSeconds : SECONDS[phase]) * 1000;
+    // Alguém pode sair durante a pausa: a etapa nova espera com o tempo cheio.
+    if (this.pausedAt !== null) this.pausedAt = ctx.now;
     this.stepId++;
     this.setDeadline(ctx);
   }

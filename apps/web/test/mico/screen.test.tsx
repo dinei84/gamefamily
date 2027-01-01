@@ -13,7 +13,8 @@ const person = (ref: { id: string; name: string }, patch: Partial<MicoPerson> = 
 const micoView = (patch: Partial<MicoView> = {}): MicoView => ({
   gameId: 'mico',
   phase: 'turn',
-  settings: { rounds: 3 },
+  settings: { rounds: 3, breakSeconds: 10 },
+  paused: false,
   round: 1,
   totalRounds: 3,
   stepId: 4,
@@ -117,11 +118,28 @@ test('resultado: diz quem pagou o mico, e só o anfitrião segue adiante', async
   expect(screen.queryByRole('button', { name: 'Próxima rodada' })).toBeNull();
 });
 
+test('pausa: só o anfitrião tem o botão, e ninguém puxa enquanto dura', async () => {
+  const { rerender, props } = setup();
+  await userEvent.click(screen.getByRole('button', { name: 'Pausar o jogo' }));
+  expect(props.send).toHaveBeenLastCalledWith({ type: 'pause', paused: true });
+  const paused = micoView({ paused: true, deadline: null });
+  rerender(<MicoScreen {...props} view={paused} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Carta 1 de Bia, fechada' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Continuar o jogo' }));
+  expect(props.send).toHaveBeenCalledTimes(2);
+  expect(props.send).toHaveBeenLastCalledWith({ type: 'pause', paused: false });
+  rerender(<MicoScreen {...props} playerId="bia" view={paused} />);
+  expect(screen.getByRole('heading', { name: 'Jogo pausado' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: /o jogo$/ })).toBeNull();
+});
+
 test('regras: o anfitrião muda, os outros leem', async () => {
   const onChange = vi.fn();
   const { rerender } = render(<MicoSettingsForm settings={{}} editable onChange={onChange} />);
   await userEvent.click(screen.getByRole('radio', { name: '5' }));
-  expect(onChange).toHaveBeenCalledWith({ rounds: 5 });
+  expect(onChange).toHaveBeenCalledWith({ rounds: 5, breakSeconds: 10 });
+  await userEvent.click(screen.getByRole('radio', { name: '30 s' }));
+  expect(onChange).toHaveBeenLastCalledWith({ rounds: 3, breakSeconds: 30 });
   rerender(<MicoSettingsForm settings={{ rounds: 1 }} editable={false} onChange={onChange} />);
   expect(screen.queryByRole('radio')).toBeNull();
 });

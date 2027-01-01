@@ -5,7 +5,7 @@ import { Scoreboard } from '../common/Scoreboard';
 import { ScoreSheet } from '../common/ScoreSheet';
 import { signed } from '../common/scores';
 import { Timer } from '../common/Timer';
-import { TopActions } from '../common/TopActions';
+import { TopActions, type HostControls } from '../common/TopActions';
 import type { GameScreenProps } from '../types';
 import { Celebration } from './Celebration';
 import { Board } from './drawing/Board';
@@ -50,7 +50,7 @@ export default function RabiscoScreen(props: GameScreenProps) {
   return (
     <main className={`rabisco rabisco--${view.phase} rabisco--${view.role}`}>
       <div className="rabisco__layout">
-        <TopBar view={view} now={now} inviteCode={isHost ? room.code : null} onOpenScores={() => setScoresOpen(true)} />
+        <TopBar view={view} now={now} host={isHost ? { inviteCode: room.code, onExitGame: props.onBackToLobby } : null} onOpenScores={() => setScoresOpen(true)} />
         {view.phase === 'choosing' && <Choosing key={view.turnId} view={view} playerId={playerId} online={online} send={send} />}
         {(view.phase === 'drawing' || view.phase === 'reveal') && <LiveScores view={view} playerId={playerId} />}
         {view.phase === 'drawing' && <Drawing {...props} view={view} send={send} drawing={drawing} />}
@@ -60,12 +60,12 @@ export default function RabiscoScreen(props: GameScreenProps) {
       </div>
       {view.phase === 'drawing' && <DrawerNotice key={view.turnId} view={view} />}
       <Celebration view={view} playerId={playerId} />
-      <ScoreSheet {...props} scores={view} isHost={isHost} open={scoresOpen} onClose={() => setScoresOpen(false)} />
+      <ScoreSheet {...props} scores={view} open={scoresOpen} onClose={() => setScoresOpen(false)} />
     </main>
   );
 }
 
-function TopBar({ view, now, inviteCode, onOpenScores }: { view: RabiscoView; now(): number; inviteCode: string | null; onOpenScores(): void }) {
+function TopBar({ view, now, host, onOpenScores }: { view: RabiscoView; now(): number; host: HostControls | null; onOpenScores(): void }) {
   const totalSeconds = { choosing: CHOOSE_SECONDS, drawing: view.settings.drawSeconds, reveal: REVEAL_SECONDS, finished: 0 }[view.phase];
   return (
     <header className="topbar">
@@ -80,7 +80,7 @@ function TopBar({ view, now, inviteCode, onOpenScores }: { view: RabiscoView; no
         )}
       </p>
       {view.deadline !== null && <Timer key={view.phase + view.turnId} deadline={view.deadline} totalSeconds={totalSeconds} now={now} />}
-      <TopActions help={<HelpButton settings={view.settings} />} inviteCode={inviteCode} onOpenScores={onOpenScores} />
+      <TopActions help={<HelpButton settings={view.settings} />} host={host} onOpenScores={onOpenScores} />
     </header>
   );
 }

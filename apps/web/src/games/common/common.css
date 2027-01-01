@@ -7,6 +7,33 @@
   align-items: center;
   gap: 10px;
   padding-left: 6px;
+  container: topbar / inline-size;
+}
+
+/* Com os quatro botões do anfitrião, o tempo ainda precisa de espaço. */
+@container topbar (max-width: 430px) {
+  .topbar__round {
+    width: min-content;
+  }
+
+  .topbar__round,
+  .topbar__round span {
+    white-space: normal;
+  }
+
+  .topbar__teams {
+    display: grid;
+    width: max-content;
+  }
+
+  .topbar__actions .button--icon {
+    width: 40px;
+  }
+
+  .topbar > :is(.stop__paused, .impostor__status, .semfio__status) {
+    font-size: 0.95rem;
+    line-height: 1.15;
+  }
 }
 
 .topbar__actions {

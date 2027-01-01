@@ -55,14 +55,14 @@ export default function ImpostorScreen(props: GameScreenProps) {
         </p>
         {view.deadline !== null && <Timer key={view.stepId} deadline={view.deadline} totalSeconds={TOTAL_SECONDS[view.phase]} now={now} />}
         {view.deadline === null && <p className="impostor__status">{view.paused ? 'Pausado' : 'Votação'}</p>}
-        <TopActions help={<HelpButton settings={view.settings} />} inviteCode={isHost ? room.code : null} onOpenScores={() => setScoresOpen(true)} />
+        <TopActions help={<HelpButton settings={view.settings} />} host={isHost ? { inviteCode: room.code, onExitGame: props.onBackToLobby } : null} onOpenScores={() => setScoresOpen(true)} />
       </header>
       {view.phase === 'secret' && <Secret key={view.stepId} {...step} />}
       {view.phase === 'clues' && <Clues {...step} />}
       {view.phase === 'discussion' && <Discussion {...step} />}
       {view.phase === 'voting' && <Voting {...step} />}
       {view.outcome && <Outcome {...step} outcome={view.outcome} />}
-      <ScoreSheet {...props} scores={scores} isHost={isHost} open={scoresOpen} onClose={() => setScoresOpen(false)} />
+      <ScoreSheet {...props} scores={scores} open={scoresOpen} onClose={() => setScoresOpen(false)} />
     </main>
   );
 }

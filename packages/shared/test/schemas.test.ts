@@ -127,8 +127,9 @@ describe('Memória', () => {
 
 describe('Mico', () => {
   it('configuração tem padrões e recusa valores fora da lista', () => {
-    expect(micoSettingsSchema.parse({})).toEqual({ rounds: 3 });
+    expect(micoSettingsSchema.parse({})).toEqual({ rounds: 3, breakSeconds: 10 });
     for (const rounds of [0, 2, 6]) expect(accepts(micoSettingsSchema, { rounds })).toBe(false);
+    expect(accepts(micoSettingsSchema, { breakSeconds: 0 })).toBe(false);
   });
 
   it('o baralho cresce com os jogadores, sem passar dos animais que existem', () => {

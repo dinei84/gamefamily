@@ -2,7 +2,6 @@ import {
   MICO_CARD,
   MICO_DEAL_SECONDS,
   MICO_DRAWN_SECONDS,
-  MICO_RESULT_SECONDS,
   MICO_TURN_SECONDS,
   type MicoAction,
   type MicoDraw,
@@ -11,6 +10,7 @@ import {
   type MicoView,
 } from '@gamefamily/shared';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { PauseIcon, PlayIcon } from '../../platform/icons';
 import { Finished } from '../common/Finished';
 import { signed } from '../common/scores';
 import { ScoreSheet } from '../common/ScoreSheet';
@@ -21,12 +21,10 @@ import { FIGURE_NAMES, imageOf, MICO_FIGURES } from './figures';
 import { HelpButton } from './HelpButton';
 import './mico.css';
 
-const TOTAL_SECONDS: Record<MicoView['phase'], number> = {
+const TOTAL_SECONDS = {
   deal: MICO_DEAL_SECONDS,
   turn: MICO_TURN_SECONDS,
   drawn: MICO_DRAWN_SECONDS,
-  result: MICO_RESULT_SECONDS,
-  finished: 0,
 };
 
 /** Baixa o baralho inteiro no início: a carta não pode aparecer em branco. */
@@ -59,13 +57,13 @@ export default function MicoScreen(props: GameScreenProps) {
           Rodada {view.round}/{view.totalRounds}
         </p>
         {view.phase !== 'drawn' && view.deadline !== null ? (
-          <Timer key={view.stepId} deadline={view.deadline} totalSeconds={TOTAL_SECONDS[view.phase]} now={now} />
+          <Timer key={view.stepId} deadline={view.deadline} totalSeconds={view.phase === 'result' ? view.settings.breakSeconds : TOTAL_SECONDS[view.phase]} now={now} />
         ) : (
-          <span className="mico__pause" />
+          <p className="mico__clock">{view.paused && 'Pausado'}</p>
         )}
-        <TopActions help={<HelpButton />} inviteCode={isHost ? room.code : null} onOpenScores={() => setScoresOpen(true)} />
+        <TopActions help={<HelpButton />} host={isHost ? { inviteCode: room.code, onExitGame: props.onBackToLobby } : null} onOpenScores={() => setScoresOpen(true)} />
       </header>
-      <Status view={view} playerId={playerId} />
+      <Status view={view} playerId={playerId} onPause={isHost && online ? () => void send({ type: 'pause', paused: !view.paused }) : null} />
       <People view={view} playerId={playerId} />
       {view.phase === 'result' ? (
         <Result view={view} playerId={playerId} onNext={isHost && online ? () => void send({ type: 'next', stepId: view.stepId }) : null} />
@@ -74,14 +72,14 @@ export default function MicoScreen(props: GameScreenProps) {
           <section className="mico__table">
             {view.phase === 'deal' && <Dealt view={view} playerId={playerId} />}
             {view.phase === 'turn' && (
-              <NeighborHand view={view} onDraw={online && view.turn?.by === playerId ? (card) => void send({ type: 'draw', stepId: view.stepId, card }) : null} />
+              <NeighborHand view={view} onDraw={online && !view.paused && view.turn?.by === playerId ? (card) => void send({ type: 'draw', stepId: view.stepId, card }) : null} />
             )}
             {view.phase === 'drawn' && view.lastDraw && <Drawn draw={view.lastDraw} playerId={playerId} />}
           </section>
           <MyHand view={view} playerId={playerId} onShuffle={online ? () => void send({ type: 'shuffle' }) : null} />
         </div>
       )}
-      <ScoreSheet {...props} scores={scores} isHost={isHost} open={scoresOpen} onClose={() => setScoresOpen(false)} />
+      <ScoreSheet {...props} scores={scores} open={scoresOpen} onClose={() => setScoresOpen(false)} />
     </main>
   );
 }
@@ -97,12 +95,13 @@ function drawText({ by, from, figure, paired }: MicoDraw, playerId: string): str
   return figure ? `${who} puxou ${whose}: ${FIGURE_NAMES[figure]}.` : `${who} puxou ${whose} e não fez par.`;
 }
 
-function Status({ view, playerId }: { view: MicoView; playerId: string }) {
+function Status({ view, playerId, onPause }: { view: MicoView; playerId: string; onPause: (() => void) | null }) {
   const { phase, turn, lastDraw, leaver, loser } = view;
   const personOf = (id: string) => view.people.find((person) => person.id === id)!;
   const news = leaver ? `${leaver} saiu, e as cartas foram repartidas.` : lastDraw ? drawText(lastDraw, playerId) : null;
-  const mine = turn?.by === playerId;
+  const mine = turn?.by === playerId && !view.paused;
   const [title, detail] = ((): [string, string] => {
+    if (view.paused) return ['Jogo pausado', onPause ? 'Toque no botão ao lado para continuar.' : 'O anfitrião já retoma.'];
     if (loser) return loser.id === playerId ? ['Você pagou o mico!', 'Os outros já se livraram das cartas.'] : [`${loser.name} pagou o mico!`, 'Terminou com a carta sem par.'];
     if (phase === 'deal') return ['Cartas na mesa', news ?? 'Os pares que saíram na distribuição já foram baixados.'];
     if (turn) {
@@ -118,9 +117,16 @@ function Status({ view, playerId }: { view: MicoView; playerId: string }) {
     return [lastDraw.auto && lastDraw.by.id === playerId ? `${title} O jogo puxou por você` : title, drawText(lastDraw, playerId)];
   })();
   return (
-    <div className={`mico__status ${mine ? 'mico__status--mine' : ''} ${loser ? 'mico__status--loser' : ''}`} role="status">
-      <h1>{title}</h1>
-      <p>{detail}</p>
+    <div className={`mico__status ${mine ? 'mico__status--mine' : ''} ${loser && !view.paused ? 'mico__status--loser' : ''}`}>
+      <div className="mico__message" role="status">
+        <h1>{title}</h1>
+        <p>{detail}</p>
+      </div>
+      {onPause && (
+        <button type="button" className="mico__pause" onClick={onPause} aria-label={view.paused ? 'Continuar o jogo' : 'Pausar o jogo'}>
+          {view.paused ? <PlayIcon /> : <PauseIcon />}
+        </button>
+      )}
     </div>
   );
 }

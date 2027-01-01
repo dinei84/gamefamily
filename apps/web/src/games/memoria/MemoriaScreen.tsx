@@ -45,7 +45,7 @@ export default function MemoriaScreen(props: GameScreenProps) {
         ) : (
           <span className="memoria__pause" />
         )}
-        <TopActions help={<HelpButton settings={view.settings} />} inviteCode={isHost ? room.code : null} onOpenScores={() => setScoresOpen(true)} />
+        <TopActions help={<HelpButton settings={view.settings} />} host={isHost ? { inviteCode: room.code, onExitGame: props.onBackToLobby } : null} onOpenScores={() => setScoresOpen(true)} />
       </header>
       <Status view={view} playerId={playerId} />
       <TurnOrder view={view} playerId={playerId} />
@@ -64,7 +64,7 @@ export default function MemoriaScreen(props: GameScreenProps) {
           ))}
         </ol>
       </div>
-      <ScoreSheet {...props} scores={scores} isHost={isHost} open={scoresOpen} onClose={() => setScoresOpen(false)} />
+      <ScoreSheet {...props} scores={scores} open={scoresOpen} onClose={() => setScoresOpen(false)} />
     </main>
   );
 }

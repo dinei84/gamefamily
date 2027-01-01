@@ -13,7 +13,7 @@ Jogos para a família: um computador da casa serve os jogos e cada pessoa partic
 
 A primeira vez precisa de internet e pode levar alguns minutos. Depois, abre em segundos.
 
-Abra uma sala, chame a família e escolha os jogos lá dentro, um depois do outro. Quem chegar atrasado pode entrar no meio: durante os jogos, o anfitrião tem o QR code da sala no botão ao lado do troféu e, em telas grandes, sempre à vista.
+Abra uma sala, chame a família e escolha os jogos lá dentro, um depois do outro. Quem chegar atrasado pode entrar no meio: durante os jogos, o anfitrião tem o QR code da sala no botão ao lado do troféu e, em telas grandes, sempre à vista. A porta ao lado do troféu, também só dele, encerra o jogo para todos e volta à escolha de jogos, na mesma sala.
 
 Quando aparecer o QR code, aponte a câmera do celular para ele. O celular precisa estar **no mesmo Wi-Fi** do computador. Para encerrar, pressione Ctrl+C ou feche a janela.
 
@@ -151,7 +151,7 @@ De 2 a 10 pessoas; com 3 ou mais fica melhor. Todo animal tem par, menos o mico-
 3. **Salvo:** quem fica sem cartas sai da rodada. O último, com o Mico na mão, **paga o mico**.
 
 - **Pontos:** 3 para o primeiro a se salvar, 2 para o segundo, 1 para os outros salvos e 0 para quem paga o mico. Quem se salva na mesma jogada divide o lugar.
-- O anfitrião escolhe 1, 3 ou 5 rodadas. O baralho tem de 17 a 39 cartas, conforme o número de pessoas.
+- O anfitrião escolhe 1, 3 ou 5 rodadas e o intervalo entre elas (5, 10, 20 ou 30 segundos). Durante o jogo, só ele pausa e continua. O baralho tem de 17 a 39 cartas, conforme o número de pessoas.
 - **Embaralhar** muda a ordem da sua mão quando você quiser. Só quem puxou e quem perdeu a carta sabem qual foi, a não ser que forme par.
 - O jogo puxa uma carta qualquer por quem deixa o tempo acabar ou está sem conexão.
 - As cartas de quem sai são repartidas entre os outros. Se só restavam dois com cartas, quem sai paga o mico. Quem chega no meio joga na próxima rodada.

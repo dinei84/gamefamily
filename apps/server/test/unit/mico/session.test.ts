@@ -194,6 +194,16 @@ describe('salvar-se e pagar o mico', () => {
     expect(game.points()).toEqual({ [a]: 3, [b]: 3, [c]: 1, [d]: 0 });
   });
 
+  it.each([5, 30] as const)('o intervalo de %i segundos separa as rodadas', (breakSeconds) => {
+    const game = new Game(['ana', 'bia'], { breakSeconds });
+    game.deal(['gato'], ['gato', 'mico']);
+    game.draw(0);
+    game.wait(2000 + breakSeconds * 1000 - 1);
+    expect(game.view()).toMatchObject({ phase: 'result', round: 1 });
+    game.wait(1);
+    expect(game.view()).toMatchObject({ phase: 'deal', round: 2 });
+  });
+
   it('o anfitrião encurta o resultado; só ele', () => {
     const game = new Game(['ana', 'bia']);
     const [a, b] = game.deal(['gato'], ['gato', 'mico']);
@@ -307,5 +317,59 @@ describe('presença', () => {
     expect(game.view()).toMatchObject({ phase: 'turn', deadline: null, lastDraw: null });
     game.connected(a, true);
     expect(game.view()).toMatchObject({ phase: 'turn', turn: { by: a }, deadline: game.now + 15_000 });
+  });
+});
+
+describe('pausa', () => {
+  const pause = (game: Game, paused: boolean, fromHost = true) => game.act('ana', { type: 'pause', paused }, fromHost);
+
+  it('só o anfitrião pausa; ninguém puxa, e ao continuar vale o tempo que faltava', () => {
+    const game = new Game();
+    const [, b] = game.deal(['gato', 'urso'], ['gato', 'mico', 'sapo'], ['urso', 'sapo']);
+    game.wait(5000);
+    expect(pause(game, true, false)).toEqual([]);
+    pause(game, true);
+    expect(game.view()).toMatchObject({ paused: true, deadline: null, phase: 'turn' });
+    expect(pause(game, true)).toEqual([]);
+    game.wait(600_000);
+    expect(game.draw(0)).toEqual([]);
+    expect(game.act(b, { type: 'shuffle' })).toEqual([{ type: 'view' }]);
+    pause(game, false);
+    expect(game.view()).toMatchObject({ paused: false, deadline: game.now + 10_000 });
+    expect(game.draw(0)).toEqual([{ type: 'view' }]);
+  });
+
+  it('vale em todas as etapas, e o anfitrião pode ir direto à próxima rodada', () => {
+    const game = new Game(['ana', 'bia']);
+    pause(game, true);
+    game.wait(60_000);
+    expect(game.view().phase).toBe('deal');
+    pause(game, false);
+    game.deal(['gato'], ['gato', 'mico']);
+    game.draw(0);
+    pause(game, true);
+    game.wait(60_000);
+    expect(game.view().phase).toBe('drawn');
+    pause(game, false);
+    game.wait(2000);
+    pause(game, true);
+    game.wait(60_000);
+    expect(game.view().phase).toBe('result');
+    game.act('ana', { type: 'next', stepId: game.view().stepId }, true);
+    expect(game.view()).toMatchObject({ phase: 'deal', round: 2, paused: false, deadline: game.now + 6000 });
+  });
+
+  it('quem sai, cai ou volta durante a pausa não a desfaz', () => {
+    const game = new Game(['ana', 'bia', 'caio', 'duda']);
+    const [a, b, c, d] = game.deal(['gato', 'urso'], ['gato', 'sapo'], ['urso', 'leao'], ['sapo', 'leao', 'mico']);
+    pause(game, true);
+    game.wait(30_000);
+    game.leave(a);
+    for (const id of [b, c, d]) game.connected(id, false);
+    game.wait(30_000);
+    for (const id of [b, c, d]) game.connected(id, true);
+    expect(game.view(b)).toMatchObject({ paused: true, deadline: null, phase: 'turn', turn: { by: b } });
+    pause(game, false);
+    expect(game.view(b).deadline).toBe(game.now + 15_000);
   });
 });

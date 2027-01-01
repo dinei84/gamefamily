@@ -13,7 +13,7 @@ import { Finished } from '../common/Finished';
 import { Scoreboard } from '../common/Scoreboard';
 import { ScoreSheet } from '../common/ScoreSheet';
 import { Timer } from '../common/Timer';
-import { TopActions } from '../common/TopActions';
+import { TopActions, type HostControls } from '../common/TopActions';
 import type { GameScreenProps } from '../types';
 import { Review } from './Review';
 import { Writing } from './Writing';
@@ -39,7 +39,7 @@ export default function StopScreen(props: GameScreenProps) {
   const writing = view.phase === 'writing' || view.phase === 'stopping';
   return (
     <main className={`stop stop--${view.phase}`}>
-      <TopBar view={view} now={now} inviteCode={isHost ? room.code : null} onOpenScores={() => setScoresOpen(true)} />
+      <TopBar view={view} now={now} host={isHost ? { inviteCode: room.code, onExitGame: props.onBackToLobby } : null} onOpenScores={() => setScoresOpen(true)} />
       {view.phase === 'letter' && <LetterDraw key={view.round} view={view} />}
       {writing && view.answers && <Writing key={view.round} view={view} answers={view.answers} online={online} send={send} />}
       {writing && !view.answers && <p className="stop__waiting">Você entra na próxima letra.</p>}
@@ -62,12 +62,12 @@ export default function StopScreen(props: GameScreenProps) {
           STOP!
         </p>
       )}
-      <ScoreSheet {...props} scores={scores} isHost={isHost} open={scoresOpen} onClose={() => setScoresOpen(false)} />
+      <ScoreSheet {...props} scores={scores} open={scoresOpen} onClose={() => setScoresOpen(false)} />
     </main>
   );
 }
 
-function TopBar({ view, now, inviteCode, onOpenScores }: { view: StopView; now(): number; inviteCode: string | null; onOpenScores(): void }) {
+function TopBar({ view, now, host, onOpenScores }: { view: StopView; now(): number; host: HostControls | null; onOpenScores(): void }) {
   const totalSeconds = {
     letter: LETTER_SECONDS,
     writing: view.settings.writeSeconds,
@@ -89,7 +89,7 @@ function TopBar({ view, now, inviteCode, onOpenScores }: { view: StopView; now()
       {view.deadline !== null && <Timer key={view.stepId} deadline={view.deadline} totalSeconds={totalSeconds} now={now} />}
       {view.paused && <p className="stop__paused">Pausado</p>}
       {!view.paused && view.review?.voting && <p className="stop__paused">Em votação</p>}
-      <TopActions inviteCode={inviteCode} onOpenScores={onOpenScores} />
+      <TopActions host={host} onOpenScores={onOpenScores} />
     </header>
   );
 }

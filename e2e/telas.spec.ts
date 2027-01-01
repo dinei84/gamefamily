@@ -37,6 +37,7 @@ test('controles do desenho cabem em qualquer tela', async ({ phone }) => {
         await expectNoSidewaysScroll(page);
         await expectUsable(page.getByRole('button', { name: 'Ver placar e opções' }));
         await expectUsable(page.getByRole('button', { name: 'Como se joga' }));
+        if (page === ana) await expectUsable(page.getByRole('button', { name: 'Sair do jogo' }));
         await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });
         const sheet = (await board(page).boundingBox())!;
         expect(sheet.width).toBeGreaterThanOrEqual(300);

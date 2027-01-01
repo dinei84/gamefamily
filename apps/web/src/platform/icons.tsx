@@ -49,3 +49,19 @@ export const HelpIcon = () => (
     <path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM9.3 9.6c.2-3.6 5.6-3.4 5.4-.2-.1 2-2.7 2.1-2.7 4.3M12 17v.1" />
   </Icon>
 );
+/** Porta com a seta para fora. */
+export const ExitIcon = () => (
+  <Icon>
+    <path d="M13.5 4H5v16h8.5M10 12h10.3M16.5 7.8c1.2 1.6 2.4 2.9 4 4.2-1.6 1.2-2.9 2.6-4 4.2" />
+  </Icon>
+);
+export const PauseIcon = () => (
+  <Icon>
+    <path d="M8.5 5v14M15.5 5v14" />
+  </Icon>
+);
+export const PlayIcon = () => (
+  <Icon>
+    <path d="M7.5 4.5 19 12 7.5 19.5z" />
+  </Icon>
+);

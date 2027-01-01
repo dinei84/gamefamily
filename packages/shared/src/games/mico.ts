@@ -38,6 +38,8 @@ export const micoPairsFor = (players: number): number => ({ 2: 8, 3: 10, 4: 12, 
 
 export const micoSettingsSchema = z.object({
   rounds: z.union([z.literal(1), z.literal(3), z.literal(5)]).default(3),
+  /** Intervalo entre uma rodada e outra, com o resultado na tela. */
+  breakSeconds: z.union([z.literal(5), z.literal(10), z.literal(20), z.literal(30)]).default(10),
 });
 export type MicoSettings = z.output<typeof micoSettingsSchema>;
 
@@ -49,6 +51,8 @@ export const micoActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('draw'), stepId, card: z.number().int().min(0).max(MICO_ANIMALS.length) }),
   /** Embaralha a própria mão, a qualquer momento. */
   z.object({ type: z.literal('shuffle') }),
+  /** Só o anfitrião: para e retoma o relógio, em qualquer etapa. */
+  z.object({ type: z.literal('pause'), paused: z.boolean() }),
   /** Só o anfitrião: encerra o resultado da rodada. */
   z.object({ type: z.literal('next'), stepId }),
 ]);
@@ -61,7 +65,6 @@ export const MICO_TURN_SECONDS = 15;
 export const MICO_AWAY_SECONDS = 4;
 /** Quanto a carta puxada fica em destaque. */
 export const MICO_DRAWN_SECONDS = 2;
-export const MICO_RESULT_SECONDS = 12;
 
 /** Pelo lugar em que se salvou; do terceiro em diante vale o último valor. Quem paga o mico não ganha nada. */
 export const MICO_POINTS = [3, 2, 1] as const;
@@ -108,8 +111,9 @@ export interface MicoView {
   round: number;
   totalRounds: number;
   stepId: number;
-  /** null no fim e com todos sem conexão. */
+  /** null no fim, na pausa e com todos sem conexão. */
   deadline: number | null;
+  paused: boolean;
   serverNow: number;
   /** Quem puxa e de quem, em turn. */
   turn: { by: string; from: string } | null;

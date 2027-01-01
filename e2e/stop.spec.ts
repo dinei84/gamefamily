@@ -101,9 +101,9 @@ test('uma sala, vários jogos: convite no meio, pausa e troca de jogo', async ({
   await expect(bia.getByRole('timer')).toBeVisible();
 
   // Outro jogo, na mesma sala e com as mesmas pessoas.
-  await ana.getByRole('button', { name: 'Ver placar e opções' }).click();
-  await ana.getByRole('button', { name: 'Encerrar partida' }).click();
-  await ana.getByRole('button', { name: 'Encerrar para todos?' }).click();
+  await expect(caio.getByRole('button', { name: 'Sair do jogo' })).toHaveCount(0);
+  await ana.getByRole('button', { name: 'Sair do jogo' }).click();
+  await ana.getByRole('button', { name: 'Encerrar para todos' }).click();
   await expect(caio.getByRole('heading', { name: 'Quem está na sala (3)' })).toBeVisible();
   await pickGame(ana, 'Rabisco');
   await start(ana);

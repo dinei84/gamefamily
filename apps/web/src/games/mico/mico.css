@@ -24,19 +24,41 @@ html:has(.mico) {
   margin-inline: auto;
 }
 
-.mico__pause {
+.mico__clock {
   flex: 1;
+  font-family: var(--font-hand);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 /* Altura fixa: as cartas não podem mudar de lugar bem na hora do toque. */
 .mico__status {
-  display: grid;
+  display: flex;
   height: 74px;
-  align-content: center;
+  align-items: center;
+  gap: 8px;
   padding: 4px 12px;
   border-radius: 6px;
   background: #fff;
   text-align: center;
+}
+
+.mico__message {
+  min-width: 0;
+  flex: 1;
+}
+
+.mico__pause {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  padding: 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  place-items: center;
 }
 
 .mico__status h1 {

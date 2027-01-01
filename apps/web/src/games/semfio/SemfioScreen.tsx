@@ -69,7 +69,7 @@ export default function SemfioScreen(props: GameScreenProps) {
         ) : (
           <p className="semfio__status">{view.phase === 'showing' ? 'Apresentação' : 'Votação'}</p>
         )}
-        <TopActions help={<HelpButton settings={view.settings} />} inviteCode={isHost ? room.code : null} onOpenScores={() => setScoresOpen(true)} />
+        <TopActions help={<HelpButton settings={view.settings} />} host={isHost ? { inviteCode: room.code, onExitGame: props.onBackToLobby } : null} onOpenScores={() => setScoresOpen(true)} />
       </header>
       {task && view.phase === 'drawing' && <Drawing key={view.stepId} view={view} task={task} online={online} send={send} drawing={drawing} />}
       {task && view.phase !== 'drawing' && (
@@ -94,7 +94,7 @@ export default function SemfioScreen(props: GameScreenProps) {
       {book && view.phase !== 'showing' && (
         <Voting key={book.index} view={view} book={book} playerId={playerId} online={online} drawings={drawings} send={send} onNext={onNext} />
       )}
-      <ScoreSheet {...props} scores={scores} isHost={isHost} open={scoresOpen} onClose={() => setScoresOpen(false)} />
+      <ScoreSheet {...props} scores={scores} open={scoresOpen} onClose={() => setScoresOpen(false)} />
     </main>
   );
 }

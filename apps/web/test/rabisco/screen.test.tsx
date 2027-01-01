@@ -283,13 +283,10 @@ test('contagem usa o relógio do servidor', () => {
   expect(screen.getByRole('timer', { name: 'Tempo restante: 45 segundos' })).toBeInTheDocument();
 });
 
-test('placar abre a qualquer momento e permite encerrar', async () => {
-  const { props } = setup({ role: 'drawer', word, mask: null });
+test('placar abre a qualquer momento', async () => {
+  setup({ role: 'drawer', word, mask: null });
   await userEvent.click(screen.getByRole('button', { name: 'Ver placar e opções' }));
-  const dialog = screen.getByRole('dialog', { name: 'Placar' });
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Encerrar partida' }));
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Encerrar para todos?' }));
-  expect(props.onBackToLobby).toHaveBeenCalledOnce();
+  expect(screen.getByRole('dialog', { name: 'Placar' })).toBeVisible();
 });
 
 test('empatados dividem a posição', () => {
